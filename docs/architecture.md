@@ -58,3 +58,27 @@ Use Pydantic model_validate_json and model_dump_json. Unknown fields and unsuppo
 - ToolCall records tool identity, outcome and SHA-256 of argument bytes. AuditEvent records run, actor, action and timezone-aware timestamp. Neither implies a durable audit store.
 - Provider.generate accepts a prompt and developer-controlled, valid, self-contained JSON Schema (2020-12). Never accept user schemas or external references. Adapters must validate structured output and translate failures into ProviderError with category and retryability. Future OpenAI, Anthropic, Azure OpenAI and Ollama adapters will map native model/deployment names, token counts, elapsed milliseconds and estimated millionths of USD into common fields.
 - The demo reuses fixture UUIDs for deterministic snapshots. It counts whitespace-separated words as tokens and sets simulated latency and cost to zero. Verify the evidence by hashing the UTF-8 instruction without a trailing newline. The URI points inside the same record. This integrity check cannot authenticate the producer. Production runs will need unique IDs and immutable storage.
+
+## Current offline enterprise lab
+
+```mermaid
+flowchart LR
+  subgraph Trusted["Trusted local build and validation"]
+    Config[Seed and configuration] --> Generator[DuckDB generator]
+    Generator --> Input[Operational Parquet]
+    Generator --> Ledger[Injection ledger]
+    Input --> Reference[SQL decisions]
+    Input --> Truth[Independent joins and Python adjudication]
+    Input --> Split[Family partitions]
+    Input --> Checks[Integrity and agreement checks]
+    Ledger --> Checks
+    Reference --> Checks
+    Truth --> Checks
+    Split --> Checks
+    Checks --> Report[Aggregate Markdown report]
+  end
+  Split --> Export[Scoped operational export]
+  Export --> Consumer[Future isolated read-only consumer]
+```
+
+The lab is invoked by CLI separately from FastAPI. See [access boundaries](benchmarks.md) before using a partition.
