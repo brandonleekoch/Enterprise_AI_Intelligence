@@ -16,6 +16,13 @@ RUN chmod -R a+rX intelligence
 USER 10001:10001
 ENTRYPOINT [".venv/bin/python", "-B", "-m", "intelligence.agents"]
 
+FROM agent_sources AS graph_sources
+COPY intelligence/orchestration intelligence/orchestration
+FROM runtime AS coordinator
+COPY --from=graph_sources --chmod=755 /intelligence intelligence
+USER 10001:10001
+ENTRYPOINT [".venv/bin/python", "-B", "-m", "intelligence.orchestration"]
+
 FROM runtime AS api
 COPY intelligence intelligence
 RUN chmod -R a+rX intelligence

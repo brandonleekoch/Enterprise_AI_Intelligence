@@ -9,6 +9,8 @@ dependencies = [
     "jsonschema>=4.23",
     "duckdb>=2.0.1",
     "httpx>=0.29.0",
+    "langgraph>=1,<2",
+    "langgraph-checkpoint-sqlite>=3,<5",
 ]
 
 [dependency-groups]
