@@ -161,6 +161,29 @@ class Host:
             ).fetchall()
         ]
 
+    def describe_task(self, task_id: UUID) -> tuple[int, Workflow]:
+        rows = self._db.execute(
+            "select f,workflow from tasks where task_id=? and policy_version='OPS-1'",
+            [task_id],
+        ).fetchall()
+        if len(rows) != 1:
+            raise PermissionError("task outside development scope")
+        return int(rows[0][0]), Query(task_id=task_id, workflow=rows[0][1]).workflow
+
+    def paired_selection(
+        self, allowed: tuple[Workflow, ...], rank: int = 1
+    ) -> tuple[UUID, ...]:
+        """One real task per capability, keeping available case siblings together."""
+        rows = self._db.execute(
+            """with eligible as (
+        select task_id,workflow,f,count(*) over(partition by f) available
+        from tasks where workflow in (select unnest(?)) and policy_version='OPS-1')
+        select task_id from eligible qualify row_number() over(partition by workflow order by available desc,f,task_id)=?
+        order by f,workflow""",
+            [list(allowed), rank],
+        ).fetchall()
+        return tuple(r[0] for r in rows)
+
     def bind(self, task: Query) -> "Registry":
         rows = self._db.execute(
             "select f from tasks where task_id=? and workflow=? and policy_version='OPS-1'",

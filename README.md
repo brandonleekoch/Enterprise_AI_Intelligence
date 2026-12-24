@@ -2,7 +2,7 @@
 
 Build an industry-independent platform that connects agent decisions to verifiable evidence and measurable business outcomes. A completed workflow tells us what ran. Independent review tells us whether the result met a defined criterion.
 
-**Milestone 3** provides six independent, read-only operational agents on synthetic data. The default mock runs without credentials. Optional Ollama and OpenAI adapters require explicit opt-in. There is no production deployment, orchestration or AI scoring engine.
+**Milestone 4** coordinates six read-only operational agents through LangGraph on synthetic data. The default mock runs without credentials. Optional Ollama and OpenAI adapters require explicit opt-in. There is no production deployment or AI scoring engine.
 
 ## Run locally
 
@@ -44,6 +44,18 @@ uv run --locked python -m intelligence.agents batch data/generated/agent-inputs 
 
 See [the six-agent walkthrough](docs/agents.md), [tool contracts](intelligence/tools/README.md), [isolated Docker execution](docs/security.md), [design decision](docs/adr/004-agent-runtime.md) and [validation report](docs/validation-03.md). The provider recommends follow-up actions. Calculations and citations come from the trusted runtime. Mock outcomes do not measure model accuracy.
 
+### Multi-agent workflows
+
+Reuse the development export from the agent example above.
+
+```bash
+uv run --locked python -m intelligence.orchestration list
+uv run --locked python -m intelligence.orchestration --scope data/generated/agent-inputs plan enterprise
+uv run --locked python -m intelligence.orchestration --scope data/generated/agent-inputs run enterprise --concurrency 3
+```
+
+Inspect the returned status and review proposal before continuing. See the [walkthrough and graph](docs/orchestration.md), [checkpoint recovery](docs/recovery.md), [security boundary](docs/security.md), [architecture decision](docs/adr/005-orchestration.md) and [benchmark report](docs/validation-04.md).
+
 ### Docker alternative
 
 ```bash
@@ -60,7 +72,7 @@ Run `bash infra/check.sh` from a clean checkout. It synchronizes the lock, check
 
 ## Repository map
 
-Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the operational runtime and demo, evaluation owns the independent review schema, api serves probes and observability emits events. Synthetic generation and review logic live in `synthetic/`. Task-bound tools live in `tools/`. Planned directories cover orchestration, retrieval, governance and analytics. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
+Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the operational runtime and demo, evaluation owns the independent review schema, api serves probes and observability emits events. Synthetic generation and review logic live in `synthetic/`. Task-bound tools live in `tools/`. The LangGraph runtime lives in `orchestration/`. Planned directories cover retrieval, governance and analytics. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
 
 Read [architecture and contracts](docs/architecture.md), [evaluation](docs/evaluation.md), [security and governance](docs/security.md) and decisions on [runtime](docs/adr/001-runtime.md) and [evaluation independence](docs/adr/002-evaluation.md).
 
@@ -68,8 +80,8 @@ Read [architecture and contracts](docs/architecture.md), [evaluation](docs/evalu
 
 1. Enterprise architecture and foundation
 2. Synthetic enterprise data and operational workflows
-3. Specialized operational agents (current)
-4. Multi-agent orchestration
+3. Specialized operational agents
+4. Multi-agent orchestration (current)
 5. Enterprise knowledge management and RAG
 6. Independent AI evaluation engine
 7. Statistical performance analytics

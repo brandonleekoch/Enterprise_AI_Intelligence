@@ -247,3 +247,8 @@ frontend/build/
 *.duckdb
 *.duckdb.wal
 .tmp/
+
+# Local LangGraph state and coordinator journals
+*.sqlite
+*.sqlite-*
+.workflow-history

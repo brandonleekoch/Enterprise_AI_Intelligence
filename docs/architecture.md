@@ -86,3 +86,7 @@ The lab is invoked by CLI separately from FastAPI. See [access boundaries](bench
 ## Current operational execution
 
 The [single-agent runtime](agents.md) consumes a minimal, development-only derivative of the scoped export. The [tool registry](../intelligence/tools/README.md) mediates evidence reads. Model adapters select a bounded recommendation under a task-specific schema. The operational history contains no verification scores. These components run separately from the original probe application and echo demo. Remote and local adapters were tested with fixtures only.
+
+## Local multi-agent coordinator
+
+See the [LangGraph state diagram and scenario specifications](orchestration.md), [effect and checkpoint sequence](recovery.md) and [coordination ADR](adr/005-orchestration.md). The coordinator wraps the existing agent runtime and is separate from the API, publisher and independent evaluation contracts.

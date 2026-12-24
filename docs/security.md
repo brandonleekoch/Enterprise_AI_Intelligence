@@ -37,3 +37,17 @@ bash infra/agent.sh data/generated/agent-inputs invoice --limit 2 > artifacts/is
 Use a non-root account with Docker access. The wrapper maps the calling numeric UID for private export readability. Root callers fall back to UID 10001, which must be able to read the export. Linux bind permissions, Docker Desktop file sharing and rootless UID mappings may differ. The optional build-time CA mount is documented in README. The normal API image is not the isolated agent target.
 
 Keep prompts, raw ticket content and credentials out of logs. Inert hostile text never grants capabilities. The model has no tool invocation channel. Treat even a schema-valid recommendation as untrusted human decision support. The local CLI is a trusted operator interface, not a multi-tenant authorization service.
+
+## Coordinator boundary
+
+Only the trusted publisher sees the source manifest. The coordinator consumes the same reduced export as the agents. Never mount a benchmark root, workspace or private label store. Each in-process worker owns a fresh Host and provider. A validated handoff is a scheduling dependency with minimal issue context. It grants no read permission. SQL remains in the trusted host. Python threads are not security principals. The application trusts its own code and the publisher.
+
+Use the dedicated non-root target for network-disabled mock work. Mount one read-only scoped export and a separate empty directory for the coordinator's private SQLite state. The wrapper rejects nested directories and requires a new or previously initialized history directory. Use only trusted host paths. Linux UID, Docker and CA requirements from the agent section also apply.
+
+```bash
+docker build -f infra/Dockerfile --target coordinator -t enterprise-ai:coordinator .
+bash infra/workflow.sh data/generated/ops4 artifacts/isolated-workflow run financial --stop-after schedule
+bash infra/workflow.sh data/generated/ops4 artifacts/isolated-workflow resume WORKFLOW_UUID
+```
+
+The container drops capabilities, disables networking, uses a read-only root and allows writes to temporary storage and private history. No synthetic generation or evaluation code is copied to this target. Local runs outside Docker depend on OS permissions. Checkpoints, exports and reviewer names are private, unsigned and unencrypted. The local reviewer interface offers no identity verification. See [recovery guidance](recovery.md).
