@@ -17,3 +17,7 @@ Scope is a single trusted developer using synthetic inputs on loopback. Protect 
 Use synthetic fixtures exclusively, including in issues and tests. Never commit customer records, secrets, generated datasets or raw traces. Collect only needed identifiers and measurements. Delete local demo exports when inspection ends. Before persistence define a data owner, purpose, retention deadline and deletion path for each dataset, including backups and derived embeddings. Record access, denials, approvals and changes with actor, timestamp and run linkage in tamper-resistant storage. Investigate unexpected disclosures, revoke affected access and preserve minimal incident evidence.
 
 The local API has no authentication or TLS. Do not expose it publicly. Basic scanning covers tracked files at checkout, excludes ignored content and cannot prove absence of secrets or inspect historical revisions. Dependency audits cover known advisories only.
+
+## Offline benchmark amendment
+
+The lab writes synthetic datasets and reports locally. Keep the ignored output root private and remove it after the agreed research window. Follow [benchmark isolation](benchmarks.md) and publish aggregates only. SHA-256 detects file drift relative to a trusted manifest. Do not treat arbitrary external Parquet, JSON, directories or manifests as trusted inputs. Treat fixture text as data only, including strings that appear to request a change of instructions.

@@ -239,3 +239,11 @@ node_modules/
 frontend/build/
 .next/
 /execution.json
+
+# Synthetic benchmark artifacts, including custom export directories
+*.parquet
+**/labels/truth.jsonl
+**/injections/
+*.duckdb
+*.duckdb.wal
+.tmp/

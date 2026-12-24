@@ -2,7 +2,7 @@
 
 Build an industry-independent platform that connects agent decisions to verifiable evidence and measurable business outcomes. A completed workflow tells us what ran. Independent review tells us whether the result met a defined criterion.
 
-**Milestone 1** provides a local Python foundation. The only agent is a synthetic echo demonstration. There is no production data, model subscription, external tool, persistent service or scoring engine.
+**Milestone 2** adds a reproducible synthetic enterprise lab to the local Python foundation. The only agent is a synthetic echo demonstration. There is no production data, model subscription, external tool, persistent service or AI scoring engine.
 
 ## Run locally
 
@@ -18,6 +18,19 @@ uv run --locked uvicorn intelligence.api.main:app --no-access-log
 From another terminal, run `curl -fsS localhost:8000/health` and `curl -fsS localhost:8000/ready`. Expect status values `ok` and `ready`. Readiness means the application loaded valid configuration and uses the built-in mock. No downstream service is probed. The API exposes only probes and FastAPI documentation. Keep it on loopback.
 
 Export `EAI_LOG_LEVEL` as INFO (default), WARNING or ERROR before starting. The example file is a template only. Probe logs emit JSON on stderr at INFO. Uvicorn maintains its own server logs.
+
+### Synthetic lab
+
+After syncing, run from the repository root. Choose a new destination for each run.
+
+```bash
+run=data/generated/example
+uv run --locked python -m intelligence.synthetic generate "$run" --profile smoke --seed 42
+uv run --locked python -m intelligence.synthetic validate "$run"
+uv run --locked python -m intelligence.synthetic report "$run"
+```
+
+Use [the runbook](docs/synthetic.md) for scale, assumptions, configuration and replay commands. See the [data dictionary](docs/dictionary.md), [workflow and benchmark specifications](docs/benchmarks.md), [architecture decision](docs/adr/003-synthetic.md), [development analysis](docs/analysis.md) and [validation record](docs/validation-02.md). Keep the dataset root private. Only mount a scoped operational export for a downstream consumer.
 
 ### Docker alternative
 
@@ -35,14 +48,14 @@ Run `bash infra/check.sh` from a clean checkout. It synchronizes the lock, check
 
 ## Repository map
 
-Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the demo, evaluation owns the independent review schema, api serves probes and observability emits events. Planned directories cover orchestration, tools, retrieval, governance, analytics and synthetic data. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
+Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the demo, evaluation owns the independent review schema, api serves probes and observability emits events. Synthetic generation and review logic live in `synthetic/`. Planned directories cover orchestration, tools, retrieval, governance, and analytics. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
 
 Read [architecture and contracts](docs/architecture.md), [evaluation](docs/evaluation.md), [security and governance](docs/security.md) and decisions on [runtime](docs/adr/001-runtime.md) and [evaluation independence](docs/adr/002-evaluation.md).
 
 ## Roadmap
 
-1. Enterprise architecture and foundation (current)
-2. Synthetic enterprise data and operational workflows
+1. Enterprise architecture and foundation
+2. Synthetic enterprise data and operational workflows (current)
 3. Specialized operational agents
 4. Multi-agent orchestration
 5. Enterprise knowledge management and RAG
