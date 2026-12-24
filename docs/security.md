@@ -21,3 +21,19 @@ The local API has no authentication or TLS. Do not expose it publicly. Basic sca
 ## Offline benchmark amendment
 
 The lab writes synthetic datasets and reports locally. Keep the ignored output root private and remove it after the agreed research window. Follow [benchmark isolation](benchmarks.md) and publish aggregates only. SHA-256 detects file drift relative to a trusted manifest. Do not treat arbitrary external Parquet, JSON, directories or manifests as trusted inputs. Treat fixture text as data only, including strings that appear to request a change of instructions.
+
+## Operational agent boundary
+
+Publish using the [trusted preparation command](agents.md). The runner requires an exact file inventory and SHA-256 receipt for syn-1 development data. It rejects symlinked files, unexpected tables, wrong cohorts and orphan families. It disables DuckDB external access after ingesting the local snapshot. The receipt is unsigned. Trust the publisher and mount data immutably. Do not accept arbitrary directories, receipts or third-party Parquet. Application checks alone cannot isolate Python code running with workspace permissions.
+
+For stronger isolation on Linux build the dedicated target and use the wrapper below. It omits synthetic, evaluation and API modules. It runs without network, capabilities or writable root, with no new privileges, temporary output storage and one read-only input mount. The host captures JSON Lines. Local and remote providers are intentionally unreachable in this mode.
+
+```bash
+docker build -f infra/Dockerfile --target agent -t enterprise-ai:agent .
+mkdir -p artifacts
+bash infra/agent.sh data/generated/agent-inputs invoice --limit 2 > artifacts/isolated.jsonl
+```
+
+Use a non-root account with Docker access. The wrapper maps the calling numeric UID for private export readability. Root callers fall back to UID 10001, which must be able to read the export. Linux bind permissions, Docker Desktop file sharing and rootless UID mappings may differ. The optional build-time CA mount is documented in README. The normal API image is not the isolated agent target.
+
+Keep prompts, raw ticket content and credentials out of logs. Inert hostile text never grants capabilities. The model has no tool invocation channel. Treat even a schema-valid recommendation as untrusted human decision support. The local CLI is a trusted operator interface, not a multi-tenant authorization service.

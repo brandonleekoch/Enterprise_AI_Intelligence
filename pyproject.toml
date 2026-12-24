@@ -8,10 +8,19 @@ dependencies = [
     "uvicorn>=0.34",
     "jsonschema>=4.23",
     "duckdb>=2.0.1",
+    "httpx>=0.29.0",
 ]
 
 [dependency-groups]
-dev = ["httpx", "pytest", "ruff", "mypy", "types-jsonschema", "pip-audit", "detect-secrets", "pyyaml"]
+dev = [
+ "pytest",
+ "ruff",
+ "mypy",
+ "types-jsonschema",
+ "pip-audit",
+ "detect-secrets",
+ "pyyaml",
+]
 
 [tool.mypy]
 strict = true
