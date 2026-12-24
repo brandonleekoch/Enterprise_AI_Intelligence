@@ -1,0 +1,60 @@
+# Architecture and contract guide
+
+## Current local execution
+
+```mermaid
+flowchart LR
+  subgraph Local["Local process boundary"]
+    CLI --> Demo --> Mock
+    Mock --> Schema[JSON Schema validation]
+    Schema --> Record[Execution v1]
+    API[FastAPI probes] --> Logs[JSON events]
+  end
+  Record --> Stdout[Inspectable JSON]
+  Operator --> API
+```
+
+## Target architecture (deferred)
+
+```mermaid
+flowchart TB
+  subgraph Client["Untrusted client"]
+    UI[React and TypeScript]
+  end
+  subgraph Execution["Operational identity"]
+    API[FastAPI] --> Graph[LangGraph]
+    Graph --> Agent --> Gateway[Policy and approval gate]
+    Graph --> Redis[Redis transient jobs and cache]
+    Agent --> Retrieval --> Vector[pgvector]
+    Agent --> Runs[(PostgreSQL run evidence)]
+  end
+  UI --> API
+  Gateway --> External[External tools and model providers]
+  External --> Validation[Validate untrusted responses] --> Agent
+  subgraph Review["Independent review identity"]
+    Gold[Restricted benchmark] --> Evaluator
+    Evaluator --> Scores[(Versioned assessments)]
+  end
+  Runs -->|read only| Evaluator
+  subgraph Reporting["Read-only reporting"]
+    Scores --> Analytics
+    Runs --> Analytics
+    Outcomes[Verified business outcomes] --> Analytics
+    Analytics --> Executive[Executive summaries with citations]
+  end
+  Executive --> UI
+  Graph --> Filter[Redact and minimize]
+  Evaluator --> Filter
+  Filter --> OTel[OpenTelemetry] --> Tracing[Langfuse-compatible traces]
+```
+
+PostgreSQL will own durable state and vector references. Redis loss must permit replay from durable records with idempotency keys. LangGraph will checkpoint pending approvals and bound retries. Telemetry will correlate run IDs and model spans without storing raw content. No component in this diagram constitutes a deployed service.
+
+## Wire rules
+
+Use Pydantic model_validate_json and model_dump_json. Unknown fields and unsupported schema versions fail validation. Missing schema_version defaults to "1". Introduce new versions with explicit readers and migration tests before changing persisted semantics.
+
+- Task identifies an instruction. Execution binds a run UUID to the task, versioned agent, provider/model, usage, tool attempts and evidence. Exactly one payload is present. Succeeded requires output, failed requires a classified error, awaiting_approval requires action and reviewer role. Pending grants no authority.
+- ToolCall records tool identity, outcome and SHA-256 of argument bytes. AuditEvent records run, actor, action and timezone-aware timestamp. Neither implies a durable audit store.
+- Provider.generate accepts a prompt and developer-controlled, valid, self-contained JSON Schema (2020-12). Never accept user schemas or external references. Adapters must validate structured output and translate failures into ProviderError with category and retryability. Future OpenAI, Anthropic, Azure OpenAI and Ollama adapters will map native model/deployment names, token counts, elapsed milliseconds and estimated millionths of USD into common fields.
+- The demo reuses fixture UUIDs for deterministic snapshots. It counts whitespace-separated words as tokens and sets simulated latency and cost to zero. Verify the evidence by hashing the UTF-8 instruction without a trailing newline. The URI points inside the same record. This integrity check cannot authenticate the producer. Production runs will need unique IDs and immutable storage.

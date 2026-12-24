@@ -1,2 +1,55 @@
 # Enterprise_AI_Intelligence
-An end-to-end enterprise AI platform featuring multi-agent orchestration, independent agent evaluation, RAG, governance, observability, and business impact analytics.
+
+Build an industry-independent platform that connects agent decisions to verifiable evidence and measurable business outcomes. A completed workflow tells us what ran. Independent review tells us whether the result met a defined criterion.
+
+**Milestone 1** provides a local Python foundation. The only agent is a synthetic echo demonstration. There is no production data, model subscription, external tool, persistent service or scoring engine.
+
+## Run locally
+
+Install [uv](https://docs.astral.sh/uv/) 0.13.9 and Git. Run from the repository root in Bash. uv selects Python 3.12 and can download it if missing.
+
+```bash
+uv sync --locked
+uv run --locked python -m intelligence.agents.demo > execution.json
+cat execution.json
+uv run --locked uvicorn intelligence.api.main:app --no-access-log
+```
+
+From another terminal, run `curl -fsS localhost:8000/health` and `curl -fsS localhost:8000/ready`. Expect status values `ok` and `ready`. Readiness means the application loaded valid configuration and uses the built-in mock. No downstream service is probed. The API exposes only probes and FastAPI documentation. Keep it on loopback.
+
+Export `EAI_LOG_LEVEL` as INFO (default), WARNING or ERROR before starting. The example file is a template only. Probe logs emit JSON on stderr at INFO. Uvicorn maintains its own server logs.
+
+### Docker alternative
+
+```bash
+docker build -f infra/Dockerfile -t enterprise-ai:m1 .
+docker run --rm -p 127.0.0.1:8000:8000 enterprise-ai:m1
+docker run --rm enterprise-ai:m1 .venv/bin/python -m intelligence.agents.demo
+```
+
+Behind a TLS proxy, add `--secret id=ca,src=/etc/ssl/certs/ca-certificates.crt` to the build using a trusted host CA bundle. BuildKit mounts it for dependency installation only.
+
+### Validation
+
+Run `bash infra/check.sh` from a clean checkout. It synchronizes the lock, checks Ruff lint and format, runs strict mypy and pytest, scans tracked working files with detect-secrets and audits installed packages against PyPI. Stage new files before scanning. The audit sends package names and versions and requires internet access. To lint workflow syntax separately run `uvx --from actionlint-py actionlint`.
+
+## Repository map
+
+Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the demo, evaluation owns the independent review schema, api serves probes and observability emits events. Planned directories cover orchestration, tools, retrieval, governance, analytics and synthetic data. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
+
+Read [architecture and contracts](docs/architecture.md), [evaluation](docs/evaluation.md), [security and governance](docs/security.md) and decisions on [runtime](docs/adr/001-runtime.md) and [evaluation independence](docs/adr/002-evaluation.md).
+
+## Roadmap
+
+1. Enterprise architecture and foundation (current)
+2. Synthetic enterprise data and operational workflows
+3. Specialized operational agents
+4. Multi-agent orchestration
+5. Enterprise knowledge management and RAG
+6. Independent AI evaluation engine
+7. Statistical performance analytics
+8. Cost optimization and business impact modeling
+9. AI governance, security and observability
+10. Executive intelligence agent
+11. Full-stack enterprise dashboard
+12. Final validation, documentation and public deployment
