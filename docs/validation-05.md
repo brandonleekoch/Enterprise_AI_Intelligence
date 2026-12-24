@@ -33,11 +33,18 @@ Use split with size 100, overlap 12 and this 705-character input.
 
 ```python
 from intelligence.retrieval.ingest import split, Chunking
-text = "# Intake\n" + "Document the issue. Preserve evidence with the reviewer.\n\n" * 12
+
+text = (
+    "# Intake\n" + "Document the issue. Preserve evidence with the reviewer.\n\n" * 12
+)
 for strategy in ("fixed", "sentence", "paragraph", "section"):
     spans = list(split(text, Chunking(strategy=strategy, size=100, overlap=12)))
-    print(strategy, len(spans), sum(b-a for _,a,b in spans),
-          sum(text[b-1].isalpha() and text[b:b+1].isalpha() for _,a,b in spans))
+    print(
+        strategy,
+        len(spans),
+        sum(b - a for _, a, b in spans),
+        sum(text[b - 1].isalpha() and text[b : b + 1].isalpha() for _, a, b in spans),
+    )
 ```
 
 Fixed produced eight chunks, 789 characters including overlap and five mid-word endings. Each boundary-aware strategy produced twelve chunks, 837 characters and zero mid-word endings. This controlled example shows the context cost of preserving boundaries.
