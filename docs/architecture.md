@@ -82,3 +82,7 @@ flowchart LR
 ```
 
 The lab is invoked by CLI separately from FastAPI. See [access boundaries](benchmarks.md) before using a partition.
+
+## Current operational execution
+
+The [single-agent runtime](agents.md) consumes a minimal, development-only derivative of the scoped export. The [tool registry](../intelligence/tools/README.md) mediates evidence reads. Model adapters select a bounded recommendation under a task-specific schema. The operational history contains no verification scores. These components run separately from the original probe application and echo demo. Remote and local adapters were tested with fixtures only.
