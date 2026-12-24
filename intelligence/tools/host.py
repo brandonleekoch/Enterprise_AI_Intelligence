@@ -1,6 +1,6 @@
 """Trusted boundary. Only a closed, task-bound read capability crosses into an agent."""
 
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Literal
 from uuid import UUID
@@ -149,6 +149,15 @@ class Host:
 
     def close(self) -> None:
         self._db.close()
+
+    def task_date(self, task: Query) -> date:
+        row = self._db.execute(
+            "select requested_at from tasks where task_id=? and workflow=? and policy_version='OPS-1'",
+            [task.task_id, task.workflow],
+        ).fetchone()
+        if not row or not isinstance(row[0], datetime):
+            raise ValueError("invalid authorization")
+        return row[0].date()
 
     def tasks(self, workflow: Workflow, limit: int) -> list[Query]:
         if not 1 <= limit <= 500:

@@ -51,3 +51,11 @@ bash infra/workflow.sh data/generated/ops4 artifacts/isolated-workflow resume WO
 ```
 
 The container drops capabilities, disables networking, uses a read-only root and allows writes to temporary storage and private history. No synthetic generation or evaluation code is copied to this target. Local runs outside Docker depend on OS permissions. Checkpoints, exports and reviewer names are private, unsigned and unencrypted. The local reviewer interface offers no identity verification. See [recovery guidance](recovery.md).
+
+## Knowledge snapshot boundary
+
+Publish synthetic snapshots from trusted catalogs only. Protect catalog approval, source directories and SQLite files from concurrent untrusted writers. Restrict access to histories and exports containing short excerpts. Keep snapshots for replay only as long as necessary and remove obsolete copies, journals and backups together. Rebuild to a fresh location when deleting sensitive material. SQLite deletion alone is not secure erasure.
+
+For the network-disabled images described above set EAI_KNOWLEDGE_INDEX to the trusted SQLite file before invoking infra/agent.sh or infra/workflow.sh. The wrappers mount it read-only at /kb.sqlite. Never mount the publisher, private benchmark code, answers or the repository. The offline comparison package and generators are excluded from agent and coordinator images. The trusted process can read internal documents for multiple roles. Role checks are application controls within that process. Local checkout users can inspect files and choose inspector roles. Production requires authenticated retrieval, process separation and tenant enforcement.
+
+Retrieved text, claims and prompts cannot grant tool permissions. Even a syntactically valid interpretation might repeat hostile text or misstate a rule. Escape output and never execute it. Use the [knowledge guide](knowledge.md) for publication checks, temporal isolation, citation validation and explicit provider opt-in.

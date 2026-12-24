@@ -122,7 +122,14 @@ def accept(s: Frame, decision: Decision) -> Frame:
 
 
 class Engine:
-    def __init__(self, folder: Path, journal: Journal, factory: Factory = Adapter):
+    def __init__(
+        self,
+        folder: Path,
+        journal: Journal,
+        factory: Factory = Adapter,
+        knowledge: Path | None = None,
+    ):
+        self.knowledge = knowledge
         self.folder = folder
         self.journal = journal
         self.factory = factory
@@ -370,6 +377,9 @@ class Engine:
                 host,
                 Query(task_id=a.task, workflow=a.agent),
                 Guard(self.factory(cfg), s, a, self.journal),
+                self.knowledge,
+                s.identity.workflow_id,
+                s.identity.knowledge_index,
             )
         self.journal.finish(key, run)
         return {"done": [key]}
@@ -454,6 +464,19 @@ class Engine:
             pending.append("failed:" + str(a.task))
             return s.model_copy(update={"failures": (*s.failures, r.failure)})
         result = Result.model_validate(e.output)
+        if result.knowledge:
+            trace = result.knowledge.trace
+            self.journal.event(
+                "retrieval",
+                child=e.run_id,
+                request=trace.request,
+                index=trace.index,
+                candidates=trace.candidates,
+                context_bytes=trace.selected_bytes,
+                latency_ms=trace.elapsed_ms,
+                citations=len(trace.citations),
+                abstain=trace.abstain,
+            )
         if (
             result.uncertainty
             or result.severity == "high"

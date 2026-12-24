@@ -9,6 +9,7 @@ from pydantic import AwareDatetime, Field, model_validator
 from intelligence.agents.schema import Digest, Issue, Strict, Workflow
 from intelligence.core.contracts import Count, Evidence, ModelId, Name, Usage
 from intelligence.providers.operational import Settings
+from intelligence.retrieval.models import Answer
 
 type Objective = Literal["financial", "data", "customer", "enterprise"]
 type Status = Literal[
@@ -51,6 +52,8 @@ class Request(Contract):
 
 
 class Identity(Contract):
+    knowledge_index: Digest | None = None
+    corpus: Literal["kb-1"] | None = None
     workflow_id: UUID
     scope_digest: Digest
     manifest_digest: Digest
@@ -233,6 +236,7 @@ class Observation(Contract):
 
 
 class Brief(Contract):
+    knowledge: Answer | None = None
     task: UUID
     case: int
     agent: Workflow

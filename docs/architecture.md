@@ -90,3 +90,7 @@ The [single-agent runtime](agents.md) consumes a minimal, development-only deriv
 ## Local multi-agent coordinator
 
 See the [LangGraph state diagram and scenario specifications](orchestration.md), [effect and checkpoint sequence](recovery.md) and [coordination ADR](adr/005-orchestration.md). The coordinator wraps the existing agent runtime and is separate from the API, publisher and independent evaluation contracts.
+
+## Knowledge publication and use
+
+The [knowledge architecture and sequence diagrams](knowledge.md) show the separate publisher, read-only task retrieval, model boundary and offline IR benchmark. Supplying a snapshot enables an additional constrained interpretation and excerpt on the existing provider request. The default agent path remains available without an index. See [ADR 006](adr/006-knowledge.md).

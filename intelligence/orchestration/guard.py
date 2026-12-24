@@ -16,6 +16,13 @@ class Guard(Adapter):
         self.inner = inner
         self.store = store
         self.deadline = s.identity.started.timestamp() + s.request.budget.seconds
+        self.references = {
+            e.uri[3:]
+            for h in s.handoffs
+            if h.target_task == a.task
+            for e in h.evidence
+            if e.uri.startswith("kb/")
+        }
         self.context = [
             {"reason": h.reason, "issues": list(h.findings), "origin": h.origin}
             for h in s.handoffs
@@ -29,6 +36,10 @@ class Guard(Adapter):
         if self.context:
             prompt = json.loads(request.prompt)
             prompt["same_case_review"] = self.context
+            if "passages" in prompt:
+                prompt["shared_references"] = sorted(
+                    self.references.intersection(prompt["passages"])
+                )
             request = request.model_copy(
                 update={"prompt": json.dumps(prompt, sort_keys=True)}
             )

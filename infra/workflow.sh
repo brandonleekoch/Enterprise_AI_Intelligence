@@ -14,9 +14,17 @@ if [[ ! -f "$history/.workflow-history" ]]; then
 fi
 user_id=$(id -u)
 if [[ "$user_id" == 0 ]]; then user_id=10001; fi
-docker run --rm --user "$user_id" --read-only --network none --cap-drop ALL \
+mounts=()
+options=()
+if [[ -n "${EAI_KNOWLEDGE_INDEX:-}" ]]; then
+    kb=$(realpath "$EAI_KNOWLEDGE_INDEX")
+    [[ -f "$kb" && "$kb" != *,* ]]
+    mounts=(--mount "type=bind,source=$kb,target=/kb.sqlite,readonly")
+    options=(--knowledge /kb.sqlite)
+fi
+docker run "${mounts[@]}" --rm --user "$user_id" --read-only --network none --cap-drop ALL \
   --pids-limit 128 --memory 1g --security-opt=no-new-privileges \
   --mount "type=bind,source=$scope,target=/scope,readonly" \
   --mount "type=bind,source=$history,target=/runs" \
   --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-  enterprise-ai:coordinator --history /runs --scope /scope "$@"
+  enterprise-ai:coordinator --history /runs "${options[@]}" --scope /scope "$@"

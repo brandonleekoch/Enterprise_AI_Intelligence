@@ -2,7 +2,7 @@
 
 Build an industry-independent platform that connects agent decisions to verifiable evidence and measurable business outcomes. A completed workflow tells us what ran. Independent review tells us whether the result met a defined criterion.
 
-**Milestone 4** coordinates six read-only operational agents through LangGraph on synthetic data. The default mock runs without credentials. Optional Ollama and OpenAI adapters require explicit opt-in. There is no production deployment or AI scoring engine.
+**Milestone 5** adds point-in-time knowledge retrieval and citation-backed explanations to six read-only agents and their LangGraph workflows. The default mock runs without credentials. Optional Ollama and OpenAI adapters require explicit opt-in. There is no production deployment or AI scoring engine.
 
 ## Run locally
 
@@ -56,6 +56,20 @@ uv run --locked python -m intelligence.orchestration --scope data/generated/agen
 
 Inspect the returned status and review proposal before continuing. See the [walkthrough and graph](docs/orchestration.md), [checkpoint recovery](docs/recovery.md), [security boundary](docs/security.md), [architecture decision](docs/adr/005-orchestration.md) and [benchmark report](docs/validation-04.md).
 
+### Enterprise knowledge
+
+Reuse the published inputs above. Generate into a fresh ignored artifacts/corpus folder.
+
+```bash
+uv run --locked python -m intelligence.retrieval generate
+uv run --locked python -m intelligence.retrieval index
+uv run --locked python -m intelligence.retrieval search invoice BUY-7
+uv run --locked python -m intelligence.agents --knowledge artifacts/kb.sqlite batch data/generated/agent-inputs invoice --limit 1 --emit-records
+uv run --locked python -m intelligence.orchestration --scope data/generated/agent-inputs --knowledge artifacts/kb.sqlite run enterprise
+```
+
+See the [knowledge guide](docs/knowledge.md), [retrieval measurements](docs/validation-05.md) and [architecture decision](docs/adr/006-knowledge.md). The default index uses deterministic hash vectors. Independent model evaluation remains future work.
+
 ### Docker alternative
 
 ```bash
@@ -72,7 +86,7 @@ Run `bash infra/check.sh` from a clean checkout. It synchronizes the lock, check
 
 ## Repository map
 
-Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the operational runtime and demo, evaluation owns the independent review schema, api serves probes and observability emits events. Synthetic generation and review logic live in `synthetic/`. Task-bound tools live in `tools/`. The LangGraph runtime lives in `orchestration/`. Planned directories cover retrieval, governance and analytics. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
+Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the operational runtime and demo, evaluation owns the independent review schema, api serves probes and observability emits events. Synthetic generation and review logic live in `synthetic/`. Task-bound tools live in `tools/`. The LangGraph runtime lives in `orchestration/`. The local knowledge index and citation pipeline live in `retrieval/`. Offline retrieval judgments stay in `evaluation/`. Governance and analytics have reserved directories. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
 
 Read [architecture and contracts](docs/architecture.md), [evaluation](docs/evaluation.md), [security and governance](docs/security.md) and decisions on [runtime](docs/adr/001-runtime.md) and [evaluation independence](docs/adr/002-evaluation.md).
 
@@ -81,8 +95,8 @@ Read [architecture and contracts](docs/architecture.md), [evaluation](docs/evalu
 1. Enterprise architecture and foundation
 2. Synthetic enterprise data and operational workflows
 3. Specialized operational agents
-4. Multi-agent orchestration (current)
-5. Enterprise knowledge management and RAG
+4. Multi-agent orchestration
+5. Enterprise knowledge management and RAG (current)
 6. Independent AI evaluation engine
 7. Statistical performance analytics
 8. Cost optimization and business impact modeling

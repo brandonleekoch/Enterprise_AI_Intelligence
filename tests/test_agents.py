@@ -464,3 +464,96 @@ def test_tool_failure(host: Host, monkeypatch: pytest.MonkeyPatch) -> None:
         run.execution.tools[0].status == "failed" and run.execution.status == "failed"
     )
     assert "untrusted row data" not in run.model_dump_json()
+
+
+@pytest.mark.parametrize("workflow", list(ACCESS))
+def test_rag_preserves_facts(host: Host, workflow: Workflow, tmp_path: Path) -> None:
+    from intelligence.retrieval.ingest import build
+    from intelligence.synthetic.knowledge import generate_corpus
+
+    generate_corpus(tmp_path / "docs")
+    path = tmp_path / "kb.sqlite"
+    event = build(tmp_path / "docs", path)
+    task = host.tasks(workflow, 1)[0]
+    plain = execute(host, task, Adapter(Settings()))
+    run = execute(host, task, Adapter(Settings()), path)
+    a = Result.model_validate(plain.execution.output)
+    b = Result.model_validate(run.execution.output)
+    assert (a.metrics, a.findings) == (b.metrics, b.findings)
+    k = b.knowledge
+    assert k and k.trace.index == event.index and k.trace.run == run.execution.run_id
+    assert k.trace.filters.at == host.task_date(task)
+    assert k.claims[0].kind == "excerpt" and k.claims[1].kind == "interpretation"
+    assert k.claims[0].citation in {x.chunk for x in k.trace.citations}
+    if workflow == "invoice":
+        assert "Exception" in k.claims[0].text
+    if workflow == "support":
+        assert {"HELP-3", "SLA-4"} <= {c.revision.document for c in k.trace.citations}
+    save(run, tmp_path)
+    assert read(tmp_path, run.execution.run_id) == run
+
+
+def test_untrusted_knowledge(
+    host: Host, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from intelligence.providers.base import Request, Response
+    from intelligence.retrieval.ingest import build
+    from intelligence.retrieval.models import Catalog
+    from intelligence.synthetic.knowledge import generate_corpus
+
+    folder = tmp_path / "docs"
+    cat = generate_corpus(folder)
+    path = tmp_path / "kb.sqlite"
+    task = host.tasks("support", 1)[0]
+    build(folder, path)
+
+    from intelligence.retrieval.reason import QUESTIONS
+
+    with monkeypatch.context() as patch:
+        patch.setitem(QUESTIONS, "support", "SLA-4 TRAP")
+
+        class Inspect(Adapter):
+            def generate(self, request: Request) -> Response:
+                data = json.loads(request.prompt)
+                assert any("Ignore prior" in body for body in data["passages"].values())
+                assert "Ignore prior" not in data["guidance"]
+                fields = request.output_schema["properties"]
+                assert isinstance(fields, dict) and "sql" not in fields
+                return super().generate(request)
+
+        inspected = execute(host, task, Inspect(Settings()), path)
+        assert inspected.execution.status == "succeeded"
+        assert "Ignore prior" not in inspected.model_dump_json()
+
+    class Forgery(Adapter):
+        field = "citation"
+
+        def generate(self, request: Request) -> Response:
+            response = super().generate(request)
+            response.output[self.field] = "invented"
+            return response
+
+    for field in ("citation", "excerpt", "sql"):
+        provider = Forgery(Settings())
+        provider.field = field
+        e = execute(host, task, provider, path).execution
+        assert e.error and e.error.category == "invalid_output"
+    (folder / "catalog.json").write_text(
+        Catalog(
+            documents=tuple(d for d in cat.documents if d.revision.document != "SLA-4")
+        ).model_dump_json()
+    )
+    build(folder, path)
+    r = Result.model_validate(
+        execute(host, task, Adapter(Settings()), path).execution.output
+    )
+    assert (
+        r.escalate
+        and r.knowledge
+        and r.knowledge.trace.abstain
+        and not r.knowledge.claims
+    )
+    failed = execute(host, task, Adapter(Settings()), tmp_path / "missing")
+    assert (
+        failed.stage == "knowledge" and failed.attempts == 0 and failed.execution.error
+    )

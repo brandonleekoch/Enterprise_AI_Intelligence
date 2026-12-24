@@ -10,6 +10,7 @@ COPY intelligence/agents intelligence/agents
 COPY intelligence/tools intelligence/tools
 COPY intelligence/providers intelligence/providers
 COPY intelligence/core intelligence/core
+COPY intelligence/retrieval intelligence/retrieval
 FROM runtime AS agent
 COPY --from=agent_sources /intelligence intelligence
 RUN chmod -R a+rX intelligence

@@ -20,6 +20,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--scope", type=Path, default=Path("data/generated/ops4"))
     p.add_argument("--history", type=Path, default=Path("artifacts/workflows"))
+    p.add_argument("--knowledge", type=Path)
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("list")
     sub.add_parser("history")
@@ -74,7 +75,7 @@ def main() -> None:
     if cmd == "list":
         print(json.dumps(OBJECTIVES))
         return
-    service = Coordinator(args.scope, args.history)
+    service = Coordinator(args.scope, args.history, knowledge=args.knowledge)
     if cmd in ("plan", "run", "select"):
         options: dict[str, Any] = {"objective": args.objective, "tasks": args.task}
         if cmd == "run":

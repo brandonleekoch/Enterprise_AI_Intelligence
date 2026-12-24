@@ -13,6 +13,7 @@ from langsmith import tracing_context
 
 from intelligence.agents.schema import Strict
 from intelligence.providers.operational import Adapter
+from intelligence.retrieval.search import index_id
 from intelligence.tools.host import Host
 
 from .accounting import price
@@ -39,7 +40,14 @@ class Snapshot(Strict):
 
 
 class Coordinator:
-    def __init__(self, scope: Path, history: Path, factory: Factory = Adapter):
+    def __init__(
+        self,
+        scope: Path,
+        history: Path,
+        factory: Factory = Adapter,
+        knowledge: Path | None = None,
+    ):
+        self.knowledge = knowledge
         if history.resolve().is_relative_to(scope.resolve()):
             raise PermissionError("history must be separate")
         self.scope = scope
@@ -49,6 +57,8 @@ class Coordinator:
     def create(self, request: Request) -> UUID:
         with closing(Host(self.scope)) as host:
             identity = Identity(
+                knowledge_index=index_id(self.knowledge),
+                corpus="kb-1" if self.knowledge else None,
                 workflow_id=uuid4(),
                 scope_digest=host.digest,
                 manifest_digest=host.scope.manifest_sha256,
@@ -82,7 +92,11 @@ class Coordinator:
             initial = Frame.model_validate_json(store.initial())
             if initial.identity.workflow_id != wid:
                 raise ValueError("wrong workflow")
-            engine = Engine(self.scope, store, self.factory)
+            if not inspect and initial.identity.knowledge_index != index_id(
+                self.knowledge
+            ):
+                raise ValueError("restore pinned knowledge index")
+            engine = Engine(self.scope, store, self.factory, self.knowledge)
             graph = engine.compile(SqliteSaver(db))
             config = {
                 "configurable": {"thread_id": str(wid)},
