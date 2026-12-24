@@ -43,8 +43,18 @@ def summarize(s: Frame, journal: Journal, finished: datetime | None = None) -> S
             missing.add(p.task)
             continue
         result = Result.model_validate(e.output)
+        if result.knowledge:
+            trace = result.knowledge.trace
+            if (
+                trace.workflow != s.identity.workflow_id
+                or trace.index != s.identity.knowledge_index
+            ):
+                raise ValueError("wrong retrieval context")
+        elif s.identity.knowledge_index:
+            raise ValueError("missing retrieval context")
         briefings.append(
             Brief(
+                knowledge=result.knowledge,
                 task=p.task,
                 case=p.case,
                 agent=p.agent,

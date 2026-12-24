@@ -74,7 +74,16 @@ class Adapter:
             if issue and issue != "malformed":
                 raise failure(issue)
             schema: Any = request.output_schema
-            output = {k: v["enum"][0] for k, v in schema["properties"].items()}
+            output = {
+                k: v["enum"][0] for k, v in schema["properties"].items() if "enum" in v
+            }
+            if "citation" in output:
+                data = json.loads(request.prompt)
+                passage = data["passages"][output["citation"]]
+                output["excerpt"] = passage.split("\n")[-1][:300]
+                output["interpretation"] = (
+                    f"Check {output['focus']} against {passage.splitlines()[0][:120]} before proceeding."
+                )
             if issue == "malformed":
                 output = {"action": "invented"}
             usage = Usage(
@@ -123,15 +132,21 @@ class Adapter:
             "messages": [{"role": "user", "content": request.prompt}],
             "stream": False,
         }
+        fields = request.output_schema.get("required")
+        rag = isinstance(fields, list) and "citation" in fields
         if s.provider == "ollama":
             url = "http://127.0.0.1:11434/api/chat"
             body["format"] = request.output_schema
+            if rag:
+                body["options"] = {"num_predict": 512}
         else:
             url = "https://api.openai.com/v1/chat/completions"
             key = os.getenv("OPENAI_API_KEY") if self.fixture is None else "fixture"
             if not key:
                 raise failure("auth")
             headers["Authorization"] = "Bearer " + key
+            if rag:
+                body["max_completion_tokens"] = 512
             body["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {

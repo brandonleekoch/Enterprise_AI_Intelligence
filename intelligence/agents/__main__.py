@@ -14,6 +14,7 @@ from intelligence.tools.host import ACCESS, Host, Query
 def main() -> None:
     parser = argparse.ArgumentParser(description="Single-agent OPS-1 development runs")
     parser.add_argument("--history", type=Path, default=Path("artifacts/runs"))
+    parser.add_argument("--knowledge", type=Path)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list")
     inspect = sub.add_parser("inspect")
@@ -71,7 +72,7 @@ def main() -> None:
         for task in tasks:
             if provider.remaining <= 0:
                 parser.error("request budget exhausted")
-            run = execute(host, task, provider)
+            run = execute(host, task, provider, args.knowledge)
             save(run, args.history)
             e = run.execution
             failed |= e.status == "failed"

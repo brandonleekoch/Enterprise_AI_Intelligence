@@ -3,7 +3,7 @@
 import hashlib
 import json
 from datetime import datetime
-from typing import Annotated, Literal, Self
+from typing import Literal, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -16,11 +16,26 @@ from intelligence.core.contracts import (
     Name,
     Payload,
 )
+from intelligence.core.domain import Digest, Workflow
+from intelligence.retrieval.models import Answer
 
-type Workflow = Literal[
-    "invoice", "reconcile", "support", "quality", "compliance", "report"
+__all__ = [
+    "Analysis",
+    "Digest",
+    "Finding",
+    "Instruction",
+    "Issue",
+    "Level",
+    "Outcome",
+    "Recommendation",
+    "Result",
+    "Run",
+    "Strict",
+    "Workflow",
+    "fingerprint",
+    "sha",
 ]
-type Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
 type Outcome = Literal["confirmed", "clear", "insufficient", "conflicting"]
 type Level = Literal["none", "medium", "high"]
 
@@ -104,6 +119,7 @@ class Recommendation(Strict):
 
 
 class Result(Strict):
+    knowledge: Answer | None = None
     task_id: UUID
     agent: Identity
     workflow: Workflow
@@ -121,6 +137,17 @@ class Result(Strict):
     @model_validator(mode="after")
     def supported(self) -> Self:
         refs = set(self.evidence)
+        if self.knowledge:
+            k = self.knowledge
+            ids = {c.chunk for c in k.trace.citations}
+            if (
+                k.trace.filters.role != self.workflow
+                or any("kb/" + i not in refs for i in ids)
+                or any(claim.citation not in ids for claim in k.claims)
+                or (k.review and not self.escalate)
+                or (k.trace.abstain and k.claims)
+            ):
+                raise ValueError("invalid knowledge provenance")
         if "policies/OPS-1" not in refs or any(
             not set(f.sources) <= refs for f in self.findings
         ):
@@ -167,7 +194,7 @@ class Run(Strict):
     attempts: Count
     retries: Count
     provider_errors: tuple[str, ...]
-    stage: Literal["tools", "analysis", "provider", "output", "complete"]
+    stage: Literal["knowledge", "tools", "analysis", "provider", "output", "complete"]
     output_sha256: Digest | None
 
     @model_validator(mode="after")
@@ -185,6 +212,14 @@ class Run(Strict):
             raise ValueError("inconsistent workflow state")
         if e.output is not None:
             result = Result.model_validate(e.output)
+            if result.knowledge:
+                trace = result.knowledge.trace
+                available = {item.uri: item.sha256 for item in e.evidence}
+                if trace.run != e.run_id or any(
+                    available.get("kb/" + c.chunk) != c.checksum
+                    for c in trace.citations
+                ):
+                    raise ValueError("invalid retrieval trace")
             if (
                 (result.task_id, result.agent, result.workflow)
                 != (e.task.task_id, e.agent, self.workflow)

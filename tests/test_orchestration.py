@@ -476,3 +476,53 @@ def test_retry_recovery(c: Coordinator) -> None:
         and result.state.consumed.requests == 4
         and result.state.consumed.retries == 2
     )
+
+
+def test_rag_resume(scope: Path, tmp_path: Path) -> None:
+    from intelligence.retrieval.ingest import build
+    from intelligence.retrieval.models import Catalog, Document
+    from intelligence.synthetic.knowledge import generate_corpus
+
+    folder = tmp_path / "docs"
+    cat = generate_corpus(folder)
+    path = tmp_path / "kb.sqlite"
+    source = next(d for d in cat.documents if d.revision.document == "BUY-7")
+    peer = Document.model_validate(
+        {
+            **source.model_dump(),
+            "revision": {**source.revision.model_dump(), "document": "alternate"},
+            "metadata": {**source.metadata.model_dump(), "position": "other"},
+        }
+    )
+    (folder / f"{peer.key}.{peer.format}").write_bytes(
+        (folder / f"{source.key}.{source.format}").read_bytes()
+    )
+    (folder / "catalog.json").write_text(
+        Catalog(documents=(*cat.documents, peer)).model_dump_json()
+    )
+    event = build(folder, path)
+    c = Coordinator(scope, tmp_path / "work", knowledge=path)
+    wid = c.create(Request(objective="enterprise"))
+    c.drive(wid, stop_after="plan")
+    with pytest.raises(ValueError, match="pinned"):
+        Coordinator(scope, tmp_path / "work").drive(wid)
+    snap = c.drive(wid)
+    assert snap.state.review
+    done = finish(c, snap)
+    assert done.state.status == "completed"
+    assert done.state.identity.knowledge_index == event.index
+    assert done.state.handoffs and all(
+        any(e.uri.startswith("kb/") for e in h.evidence) for h in done.state.handoffs
+    )
+    for b in done.result.briefings:
+        assert b.knowledge and b.knowledge.trace.workflow == wid
+        if b.agent == "invoice":
+            assert (
+                b.knowledge.trace.conflicts
+                and b.outcome == "conflicting"
+                and b.knowledge.review
+            )
+    (folder / "catalog.json").write_text(cat.model_dump_json())
+    build(folder, path)
+    with pytest.raises(ValueError, match="pinned"):
+        c.drive(wid)

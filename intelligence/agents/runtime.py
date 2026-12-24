@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter, sleep
@@ -20,9 +21,17 @@ from intelligence.agents.schema import (
     fingerprint,
     sha,
 )
-from intelligence.core.contracts import Execution, Identity, Payload, Task, Usage
+from intelligence.core.contracts import (
+    Evidence,
+    Execution,
+    Identity,
+    Payload,
+    Task,
+    Usage,
+)
 from intelligence.providers.base import ProviderError, Request
 from intelligence.providers.operational import Adapter, failure
+from intelligence.retrieval.reason import answer, augment, retrieve
 from intelligence.tools.host import ACCESS, Host, Query
 
 
@@ -80,7 +89,16 @@ def request_for(ins: Instruction, a: Analysis, provider: Adapter) -> Request:
     )
 
 
-def execute(host: Host, task: Query, provider: Adapter) -> Run:
+def execute(
+    host: Host,
+    task: Query,
+    provider: Adapter,
+    knowledge: Path | None = None,
+    workflow_id: UUID | None = None,
+    expected_index: str | None = None,
+) -> Run:
+    run_id = uuid4()
+    extra: tuple[Evidence, ...] = ()
     started = datetime.now(UTC)
     clock = perf_counter()
     ins, digest = load(task.workflow)
@@ -105,6 +123,15 @@ def execute(host: Host, task: Query, provider: Adapter) -> Run:
         stage = "analysis"
         analysis = analyze(task.workflow, data)
         request = request_for(ins, analysis, provider)
+        hits = None
+        if knowledge is not None:
+            stage = "knowledge"
+            hits = retrieve(host, task, knowledge, run_id, workflow_id, expected_index)
+            extra = tuple(
+                Evidence(uri="kb/" + c.chunk, sha256=c.checksum)
+                for c in hits.trace.citations
+            )
+            request = augment(request, hits)
         stage = "provider"
         while True:
             if provider.remaining <= 0:
@@ -130,17 +157,22 @@ def execute(host: Host, task: Query, provider: Adapter) -> Run:
         cost = response.usage.estimated_micro_usd
         stage = "output"
         Draft202012Validator(request.output_schema).validate(response.output)
-        recommendation = Recommendation.model_validate(response.output)
+        recommendation = Recommendation.model_validate(
+            {k: response.output[k] for k in ("action", "focus")}
+        )
+        kb = answer(hits, response.output, analysis) if hits else None
+        uncertain = kb.uncertainty if kb else analysis.uncertainty
         if recommendation.action not in analysis.options:
             raise failure("invalid_output")
         result = Result(
+            knowledge=kb,
             task_id=task.task_id,
             workflow=task.workflow,
             agent=agent,
             outcome="conflicting"
-            if analysis.conflict
+            if analysis.conflict or (kb and kb.trace.conflicts)
             else "insufficient"
-            if analysis.uncertainty
+            if uncertain
             else "confirmed"
             if analysis.findings
             else "clear",
@@ -150,15 +182,17 @@ def execute(host: Host, task: Query, provider: Adapter) -> Run:
             if analysis.findings
             else "none",
             findings=analysis.findings,
-            evidence=tuple(r.uri for r in registry.evidence),
+            evidence=tuple(r.uri for r in (*registry.evidence, *extra)),
             policy="OPS-1",
             recommendation=recommendation,
-            escalate=bool(analysis.findings or analysis.urgent or analysis.uncertainty),
-            uncertainty=analysis.uncertainty,
+            escalate=bool(analysis.findings or analysis.urgent or uncertain),
+            uncertainty=uncertain,
             metrics=analysis.metrics,
             summary=analysis.summary,
         )
-        output = result.model_dump(mode="json")
+        output = result.model_dump(
+            mode="json", exclude={"knowledge"} if kb is None else set()
+        )
         stage = "complete"
     except ProviderError as exc:
         error = exc.failure
@@ -173,11 +207,11 @@ def execute(host: Host, task: Query, provider: Adapter) -> Run:
         error = failure(
             "invalid_output" if stage == "output" else "invalid_request"
         ).failure
-    except (duckdb.Error, OSError):
+    except (duckdb.Error, OSError, sqlite3.Error):
         # Classified boundary: no exception payloads (potential credentials) in history.
         error = failure("unavailable").failure
     execution = Execution(
-        run_id=uuid4(),
+        run_id=run_id,
         task=Task(task_id=task.task_id, instruction=ins.role),
         agent=agent,
         model=model,
@@ -191,7 +225,7 @@ def execute(host: Host, task: Query, provider: Adapter) -> Run:
             latency_ms=int(1000 * (perf_counter() - clock)),
         ),
         tools=tuple(registry.calls),
-        evidence=tuple(registry.evidence),
+        evidence=(*registry.evidence, *extra),
     )
     return Run.model_validate(
         {
