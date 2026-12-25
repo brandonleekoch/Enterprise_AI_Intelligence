@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter, sleep
@@ -89,6 +90,9 @@ def request_for(ins: Instruction, a: Analysis, provider: Adapter) -> Request:
     )
 
 
+type Boundary = Callable[[Query, UUID, str, Run | None], None]
+
+
 def execute(
     host: Host,
     task: Query,
@@ -96,6 +100,7 @@ def execute(
     knowledge: Path | None = None,
     workflow_id: UUID | None = None,
     expected_index: str | None = None,
+    boundary: Boundary | None = None,
 ) -> Run:
     run_id = uuid4()
     extra: tuple[Evidence, ...] = ()
@@ -103,6 +108,8 @@ def execute(
     clock = perf_counter()
     ins, digest = load(task.workflow)
     agent = Identity(name=task.workflow, version="1.0")
+    if boundary:
+        boundary(task, run_id, "dispatch", None)
     registry = host.bind(task)
     cfg = provider.settings
     model = cfg.identity
@@ -114,10 +121,11 @@ def execute(
     provider_ms = None
     stage = "tools"
     try:
-        data = {
-            name: registry.read(name, task.model_dump(mode="json"))
-            for name in ins.tools
-        }
+        data = {}
+        for name in ins.tools:
+            if boundary:
+                boundary(task, run_id, name, None)
+            data[name] = registry.read(name, task.model_dump(mode="json"))
         if len(data["policies"].rows) != 1:
             raise failure("invalid_request")
         stage = "analysis"
@@ -126,6 +134,8 @@ def execute(
         hits = None
         if knowledge is not None:
             stage = "knowledge"
+            if boundary:
+                boundary(task, run_id, "retrieve", None)
             hits = retrieve(host, task, knowledge, run_id, workflow_id, expected_index)
             extra = tuple(
                 Evidence(uri="kb/" + c.chunk, sha256=c.checksum)
@@ -136,6 +146,8 @@ def execute(
         while True:
             if provider.remaining <= 0:
                 raise failure("invalid_request")
+            if boundary:
+                boundary(task, run_id, "inference", None)
             attempts += 1
             try:
                 response = provider.generate(request)
@@ -207,6 +219,9 @@ def execute(
         error = failure(
             "invalid_output" if stage == "output" else "invalid_request"
         ).failure
+    except PermissionError:
+        # Revocation is permanent for this grant. Preserve a failed run for review.
+        error = failure("auth").failure
     except (duckdb.Error, OSError, sqlite3.Error):
         # Classified boundary: no exception payloads (potential credentials) in history.
         error = failure("unavailable").failure
@@ -227,7 +242,7 @@ def execute(
         tools=tuple(registry.calls),
         evidence=(*registry.evidence, *extra),
     )
-    return Run.model_validate(
+    run = Run.model_validate(
         {
             "execution": execution,
             "workflow": task.workflow,
@@ -256,6 +271,9 @@ def execute(
             "output_sha256": fingerprint(output) if output is not None else None,
         }
     )
+    if boundary:
+        boundary(task, run_id, "finish", run)
+    return run
 
 
 def save(run: Run, folder: Path) -> Path:

@@ -9,7 +9,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send, interrupt
 from pydantic import TypeAdapter, ValidationError
 
-from intelligence.agents.runtime import execute
+from intelligence.agents.runtime import Boundary, execute
 from intelligence.agents.schema import Result, Run, fingerprint
 from intelligence.core.contracts import Usage
 from intelligence.providers.base import ProviderError
@@ -130,7 +130,9 @@ class Engine:
         knowledge: Path | None = None,
         *,
         partition: str = "development",
+        boundary: Boundary | None = None,
     ):
+        self.boundary = boundary
         self.partition = partition
         self.knowledge = knowledge
         self.folder = folder
@@ -383,6 +385,7 @@ class Engine:
                 self.knowledge,
                 s.identity.workflow_id,
                 s.identity.knowledge_index,
+                boundary=self.boundary,
             )
         self.journal.finish(key, run)
         return {"done": [key]}

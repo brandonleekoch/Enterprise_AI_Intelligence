@@ -106,3 +106,7 @@ The [review architecture](evaluation.md) adds a trusted publisher, separate oper
 ## Reviewer financial analysis
 
 [Finance](financial-intelligence.md) consumes verified development observations and synthetic manual histories. The analytical reader optionally returns cost inputs from the same validated artifacts. Worker contracts and dependency sets stay unchanged. Parent totals serve as cross-checks, while leaf rows carry costs. [ADR 009](adr/009-finance.md) describes this boundary.
+
+## Central oversight
+
+[ADR 010](adr/010-governance.md) adds a [trusted gateway](governance.md). It passes a narrow callback to the existing runtime and graph workers. The local managed runner executes trusted Python code in-process. Its callback never enters serialized LangGraph state, model prompts or tool arguments. The separate restricted worker images do not include the control plane. Reviewer-side telemetry joins use existing run and workflow identities. The governed route accepts only development data and simulated inference.

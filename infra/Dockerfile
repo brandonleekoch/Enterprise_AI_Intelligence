@@ -3,7 +3,7 @@ FROM python:3.12-slim AS runtime
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
-RUN --mount=type=secret,id=ca,target=/etc/ssl/certs/ca-certificates.crt uv sync --system-certs --locked --no-dev
+RUN --mount=type=secret,id=ca,target=/etc/ssl/certs/ca-certificates.crt uv sync --system-certs --locked --no-dev --no-cache
 FROM scratch AS agent_sources
 COPY intelligence/__init__.py intelligence/
 COPY intelligence/agents intelligence/agents
@@ -12,8 +12,7 @@ COPY intelligence/providers intelligence/providers
 COPY intelligence/core intelligence/core
 COPY intelligence/retrieval intelligence/retrieval
 FROM runtime AS agent
-COPY --from=agent_sources /intelligence intelligence
-RUN chmod -R a+rX intelligence
+COPY --from=agent_sources --chmod=755 /intelligence intelligence
 USER 10001:10001
 ENTRYPOINT [".venv/bin/python", "-B", "-m", "intelligence.agents"]
 
