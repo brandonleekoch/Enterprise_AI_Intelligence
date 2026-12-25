@@ -9,10 +9,10 @@ The identity directory is a deterministic test fixture. A trusted caller selects
 |Agent developer|builder|Inventory, start testing, submit for approval|
 |Business operations|ops|Request and dispatch approved cross-department development work|
 |Business operations|support_desk|Request and dispatch Customer Support work only|
-|Independent evaluator|qa|Inventory and assessment of verified local benchmark snapshots with registered pricing|
+|Independent evaluator|qa|Inventory, assessment and publication of approved development aggregates with registered pricing|
 |Financial analyst|cost|Register the approved synthetic pricing fingerprint|
 |Auditor|audit|Inventory, full reports, ordered audit history|
-|Executive viewer|board|Aggregate health and incident counts|
+|Executive viewer|board|Aggregate health, incident counts and brief access to published aggregate intelligence|
 |Human reviewer|checker, alternate|Inventory, pending requests, review, request and dispatch development work subject to separation of duties|
 
 Unknown identities and unlisted rights are denied. The worker has no fixture identity. No operation grants raw label access. Reviewers cannot review their own requests. Actual approval also requires a current version, matching state revision, unexpired grant, valid payload digest and correct lifecycle. Dispatch requires the original requesting identity. SQLite serializes consumption before side effects. The local decision codes are evidence_checked, scope_confirmed, mitigation_verified and insufficient_evidence. They replace free-text justification to keep sensitive text out of logs.

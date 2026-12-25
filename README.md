@@ -2,6 +2,8 @@
 
 Build an industry-independent platform that connects agent decisions to verifiable evidence and measurable business outcomes. A completed workflow tells us what ran. Independent review tells us whether the result met a defined criterion.
 
+**Milestone 10** adds [executive questions and briefings](docs/executive-agent.md) over approved synthetic reports. See the [query catalog](docs/executive-query-catalog.md), [export contracts](docs/executive-reporting.md) and [development results](docs/validation-10.md).
+
 **Milestone 9** adds a [local governance gateway](docs/governance.md), independent deployment gates, scoped reviews, incident history and [operational monitoring](docs/observability.md). See the [validation report](docs/validation-09.md).
 
 **Milestone 8** adds [cost attribution and financial modeling](docs/financial-intelligence.md). Run `python -m intelligence.finance scenarios` after development setup. See [observed usage and illustrative economics](docs/validation-08.md).

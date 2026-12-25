@@ -71,3 +71,7 @@ Worker environments are allowlisted. Keep the optional worker key EAI_WORKER_OPE
 ## Milestone 9 control plane
 
 The [current threat model](threat-model.md) adds administration, governance decisions, operational revocation and reviewer storage to the earlier milestone-specific protections. The [role matrix](access-control.md) applies to the governed service. Actor names are local fixtures. Do not expose developer CLIs, raw Python, container administration or private files to untrusted users. Run the [isolation checks](validation-09.md) before relying on a local image. Audit records are tamper-evident within a trusted installation. A reviewer with filesystem control could rewrite the entire chain.
+
+## Executive boundary
+
+The local board fixture has aggregate brief access. QA publication uses an independent permission. Model choices cannot change filters, execute code, write policy or introduce numerical values. Current controls take precedence over forecast benefits. The authenticated host must protect publication and audit storage from the caller and restrict access to trusted operators. Local CLI users with direct filesystem access are inside that trust boundary. The chain provides tamper evidence only. Prompt screening is incomplete. Limit provider egress and use only synthetic text. See [executive controls](executive-agent.md).

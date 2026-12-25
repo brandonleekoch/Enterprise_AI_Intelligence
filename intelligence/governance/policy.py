@@ -41,10 +41,10 @@ RIGHTS = {
     },
     "developer": {"testing", "inventory", "submit"},
     "operations": {"execute"},
-    "evaluator": {"evaluate", "inventory"},
+    "evaluator": {"evaluate", "inventory", "publish"},
     "financial_analyst": {"pricing"},
     "auditor": {"report", "audit", "inventory"},
-    "executive": {"summary"},
+    "executive": {"summary", "brief"},
     "reviewer": {"review", "inventory", "execute"},
 }
 RISKS = {
@@ -91,6 +91,8 @@ class Policy(Strict):
     index_allowlist: tuple[Digest, ...] | None = None
     workflows: bool = True
     retrieval: bool = True
+    executive_models: tuple[str, ...] = ()
+    executive_enabled: bool = True
     providers: tuple[Literal["mock"], ...] = ("mock",)
     requests: int = Field(12, ge=1, le=100)
     soft_requests: int = Field(8, ge=1, le=100)
