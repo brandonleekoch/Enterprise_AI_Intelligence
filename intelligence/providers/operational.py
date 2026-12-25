@@ -134,19 +134,20 @@ class Adapter:
         }
         fields = request.output_schema.get("required")
         rag = isinstance(fields, list) and "citation" in fields
+        executive = isinstance(fields, list) and "executive_choice" in fields
         if s.provider == "ollama":
             url = "http://127.0.0.1:11434/api/chat"
             body["format"] = request.output_schema
-            if rag:
-                body["options"] = {"num_predict": 512}
+            if rag or executive:
+                body["options"] = {"num_predict": 128 if executive else 512}
         else:
             url = "https://api.openai.com/v1/chat/completions"
             key = os.getenv("OPENAI_API_KEY") if self.fixture is None else "fixture"
             if not key:
                 raise failure("auth")
             headers["Authorization"] = "Bearer " + key
-            if rag:
-                body["max_completion_tokens"] = 512
+            if rag or executive:
+                body["max_completion_tokens"] = 128 if executive else 512
             body["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {

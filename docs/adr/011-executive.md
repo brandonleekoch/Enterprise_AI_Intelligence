@@ -1,0 +1,3 @@
+# 011 — Publish aggregates before executive reasoning
+
+Accepted for Milestone 10. A trusted offline publisher verifies existing development assessments and computes a narrow catalog with the analytics and finance engines. Store that catalog under the governance integrity chain. Project current governance aggregates at query time. Separate publication, executive access and independent testing. Plans select closed tools and scopes. Only deterministic renderers turn catalog cells into numerical statements. Models may select approved interpretation categories. No HTTP route or worker credentials are required. This trades unrestricted exploration for reproducible claims and a smaller disclosure surface.

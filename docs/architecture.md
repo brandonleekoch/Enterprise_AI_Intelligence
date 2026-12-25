@@ -110,3 +110,7 @@ The [review architecture](evaluation.md) adds a trusted publisher, separate oper
 ## Central oversight
 
 [ADR 010](adr/010-governance.md) adds a [trusted gateway](governance.md). It passes a narrow callback to the existing runtime and graph workers. The local managed runner executes trusted Python code in-process. Its callback never enters serialized LangGraph state, model prompts or tool arguments. The separate restricted worker images do not include the control plane. Reviewer-side telemetry joins use existing run and workflow identities. The governed route accepts only development data and simulated inference.
+
+## Executive projection
+
+[ADR 011](adr/011-executive.md) separates reviewer-side publication from board queries. The [executive service](executive-agent.md) reads approved aggregates and a current governance projection. It rechecks authority on release. Independent question checks live with the evaluators. Operational workers have no call path into this service.

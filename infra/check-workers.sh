@@ -7,7 +7,7 @@ for target in ${TARGETS:-agent coordinator}; do
 import importlib.util as util, os, sys, socket
 assert os.getuid()==10001 and os.statvfs("/app").f_flag & os.ST_RDONLY
 assert {name for _,name in socket.if_nameindex()} <= {"lo"}
-for name in ("evaluation","finance","analytics","governance","synthetic"):
+for name in ("evaluation","finance","analytics","governance","executive","synthetic"):
     assert util.find_spec("intelligence."+name) is None
 assert not os.path.exists("/app/artifacts")
 assert not any(k in os.environ for k in ("OPENAI_API_KEY","FINANCE_TOKEN","GOVERNANCE_TOKEN"))
