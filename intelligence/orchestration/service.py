@@ -46,7 +46,10 @@ class Coordinator:
         history: Path,
         factory: Factory = Adapter,
         knowledge: Path | None = None,
+        *,
+        partition: str = "development",
     ):
+        self.partition = partition
         self.knowledge = knowledge
         if history.resolve().is_relative_to(scope.resolve()):
             raise PermissionError("history must be separate")
@@ -55,7 +58,7 @@ class Coordinator:
         self.factory = factory
 
     def create(self, request: Request) -> UUID:
-        with closing(Host(self.scope)) as host:
+        with closing(Host(self.scope, partition=self.partition)) as host:
             identity = Identity(
                 knowledge_index=index_id(self.knowledge),
                 corpus="kb-1" if self.knowledge else None,
@@ -96,7 +99,13 @@ class Coordinator:
                 self.knowledge
             ):
                 raise ValueError("restore pinned knowledge index")
-            engine = Engine(self.scope, store, self.factory, self.knowledge)
+            engine = Engine(
+                self.scope,
+                store,
+                self.factory,
+                self.knowledge,
+                partition=self.partition,
+            )
             graph = engine.compile(SqliteSaver(db))
             config = {
                 "configurable": {"thread_id": str(wid)},
@@ -132,7 +141,7 @@ class Coordinator:
             if not inspect and (not before.values or before.next):
                 if before.interrupts and not decision:
                     return self.snapshot(before, state, store)
-                with closing(Host(self.scope)) as host:
+                with closing(Host(self.scope, partition=self.partition)) as host:
                     if (
                         host.digest != initial.identity.scope_digest
                         or authorize(host, initial.request) != initial.scope

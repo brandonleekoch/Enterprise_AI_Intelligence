@@ -11,6 +11,15 @@ from pydantic import Field
 from intelligence.agents.schema import Digest, Strict, Workflow, fingerprint, sha
 from intelligence.core.contracts import Evidence, Identity, ToolCall
 
+PARTITIONS = ("development", "validation", "held_out", "adversarial")
+
+
+class BenchmarkScope(Strict):
+    dataset: Literal["syn-1"]
+    partition: Literal["validation", "held_out", "adversarial"]
+    manifest_sha256: Digest
+    files: dict[str, Digest]
+
 
 class Scope(Strict):
     dataset: Literal["syn-1"]
@@ -104,7 +113,8 @@ def validate_row(tool: str, workflow: Workflow, fields: dict[str, Any]) -> None:
 
 
 class Host:
-    def __init__(self, folder: Path):
+    def __init__(self, folder: Path, *, partition: str = "development"):
+        cohort = PARTITIONS.index(partition)
         paths = {p.name: p for p in folder.iterdir()}
         if (
             folder.is_symlink()
@@ -113,7 +123,13 @@ class Host:
         ):
             raise PermissionError("expected a dedicated development export")
         raw = paths["scope.json"].read_bytes()
-        self.scope = Scope.model_validate_json(raw)
+        self.scope: Scope | BenchmarkScope = (
+            BenchmarkScope.model_validate_json(raw)
+            if cohort
+            else Scope.model_validate_json(raw)
+        )
+        if self.scope.partition != partition:
+            raise PermissionError("wrong partition")
         self.digest = sha(raw)
         if set(self.scope.files) != FILES:
             raise PermissionError("invalid inventory")
@@ -136,11 +152,14 @@ class Host:
                 [str(path.resolve())],
             )
         self._db.execute("set enable_external_access=false")
-        if self._db.execute("""select 1 from vendors where cohort is distinct from 0
-            union all select 1 from customers where cohort is distinct from 0
+        if self._db.execute(
+            """select 1 from vendors where cohort is distinct from ?
+            union all select 1 from customers where cohort is distinct from ?
             union all select 1 from orders anti join vendors on vendor_id=id
-            union all select 1 from tasks anti join orders using(f) limit 1""").fetchone():
-            raise PermissionError("development data only")
+            union all select 1 from tasks anti join orders using(f) limit 1""",
+            [cohort, cohort],
+        ).fetchone():
+            raise PermissionError("cross-partition data")
         for table in COLUMNS.keys() - {"orders"}:
             if self._db.execute(
                 f"select 1 from {table} anti join orders using(f) limit 1"
@@ -159,6 +178,12 @@ class Host:
             raise ValueError("invalid authorization")
         return row[0].date()
 
+    def task_count(self) -> int:
+        row = self._db.execute(
+            "select count(*) from tasks where policy_version='OPS-1'"
+        ).fetchone()
+        return int(row[0]) if row else 0
+
     def tasks(self, workflow: Workflow, limit: int) -> list[Query]:
         if not 1 <= limit <= 500:
             raise ValueError("batch limit")
@@ -176,7 +201,7 @@ class Host:
             [task_id],
         ).fetchall()
         if len(rows) != 1:
-            raise PermissionError("task outside development scope")
+            raise PermissionError("task outside authorized scope")
         return int(rows[0][0]), Query(task_id=task_id, workflow=rows[0][1]).workflow
 
     def paired_selection(

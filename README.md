@@ -2,7 +2,7 @@
 
 Build an industry-independent platform that connects agent decisions to verifiable evidence and measurable business outcomes. A completed workflow tells us what ran. Independent review tells us whether the result met a defined criterion.
 
-**Milestone 5** adds point-in-time knowledge retrieval and citation-backed explanations to six read-only agents and their LangGraph workflows. The default mock runs without credentials. Optional Ollama and OpenAI adapters require explicit opt-in. There is no production deployment or AI scoring engine.
+**Milestone 6** adds independent OPS-1 scorecards for six read-only agents and their LangGraph workflows, including retrieval evidence checks and separate qualitative review. The default mock runs without credentials. Optional Ollama and OpenAI adapters require explicit opt-in. All measured results use synthetic data.
 
 ## Run locally
 
@@ -68,7 +68,19 @@ uv run --locked python -m intelligence.agents --knowledge artifacts/kb.sqlite ba
 uv run --locked python -m intelligence.orchestration --scope data/generated/agent-inputs --knowledge artifacts/kb.sqlite run enterprise
 ```
 
-See the [knowledge guide](docs/knowledge.md), [retrieval measurements](docs/validation-05.md) and [architecture decision](docs/adr/006-knowledge.md). The default index uses deterministic hash vectors. Independent model evaluation remains future work.
+See the [knowledge guide](docs/knowledge.md), [retrieval measurements](docs/validation-05.md) and [architecture decision](docs/adr/006-knowledge.md). The default index uses deterministic hash vectors. See the independent reviewer below for execution scoring.
+
+### Independent evaluation
+
+Reuse the synthetic lab above. Run the credential-free development benchmark and inspect the IDs of assessments and reports.
+
+```bash
+uv run --locked python -m intelligence.evaluation benchmark "$run"
+uv run --locked python -m intelligence.evaluation benchmark "$run" --index artifacts/kb.sqlite --coordinated --simulate-review
+uv run --locked python -m intelligence.evaluation history
+```
+
+The second command uses simulated read-only review continuations. See the [walkthrough](docs/evaluation.md), [rubric and metrics](docs/evaluation-rubrics.md), [validation report](docs/validation-06.md) and [decision](docs/adr/007-review.md).
 
 ### Docker alternative
 
@@ -86,7 +98,7 @@ Run `bash infra/check.sh` from a clean checkout. It synchronizes the lock, check
 
 ## Repository map
 
-Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the operational runtime and demo, evaluation owns the independent review schema, api serves probes and observability emits events. Synthetic generation and review logic live in `synthetic/`. Task-bound tools live in `tools/`. The LangGraph runtime lives in `orchestration/`. The local knowledge index and citation pipeline live in `retrieval/`. Offline retrieval judgments stay in `evaluation/`. Governance and analytics have reserved directories. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
+Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the operational runtime and demo, evaluation owns independent assessment and benchmark reports, api serves probes and observability emits events. Synthetic generation and review logic live in `synthetic/`. Task-bound tools live in `tools/`. The LangGraph runtime lives in `orchestration/`. The local knowledge index and citation pipeline live in `retrieval/`. Offline retrieval judgments stay in `evaluation/`. Governance and analytics have reserved directories. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
 
 Read [architecture and contracts](docs/architecture.md), [evaluation](docs/evaluation.md), [security and governance](docs/security.md) and decisions on [runtime](docs/adr/001-runtime.md) and [evaluation independence](docs/adr/002-evaluation.md).
 
@@ -96,8 +108,8 @@ Read [architecture and contracts](docs/architecture.md), [evaluation](docs/evalu
 2. Synthetic enterprise data and operational workflows
 3. Specialized operational agents
 4. Multi-agent orchestration
-5. Enterprise knowledge management and RAG (current)
-6. Independent AI evaluation engine
+5. Enterprise knowledge management and RAG
+6. Independent AI evaluation engine (current)
 7. Statistical performance analytics
 8. Cost optimization and business impact modeling
 9. AI governance, security and observability
