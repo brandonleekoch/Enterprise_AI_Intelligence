@@ -181,6 +181,7 @@ def load(
         if financial is not None:
             financial[str(c.evaluation_id)] = {
                 "card": c,
+                "execution_record": None if parent else run,
                 "tasks": tasks,
                 "manual": None if parent else details[task][5],
                 "rate_cents": None if parent else details[task][6],

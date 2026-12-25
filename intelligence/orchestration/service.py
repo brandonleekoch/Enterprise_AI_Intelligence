@@ -11,6 +11,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 from langsmith import tracing_context
 
+from intelligence.agents.runtime import Boundary
 from intelligence.agents.schema import Strict
 from intelligence.providers.operational import Adapter
 from intelligence.retrieval.search import index_id
@@ -48,7 +49,9 @@ class Coordinator:
         knowledge: Path | None = None,
         *,
         partition: str = "development",
+        boundary: Boundary | None = None,
     ):
+        self.boundary = boundary
         self.partition = partition
         self.knowledge = knowledge
         if history.resolve().is_relative_to(scope.resolve()):
@@ -105,6 +108,7 @@ class Coordinator:
                 self.factory,
                 self.knowledge,
                 partition=self.partition,
+                boundary=self.boundary,
             )
             graph = engine.compile(SqliteSaver(db))
             config = {
