@@ -2,6 +2,8 @@
 
 Build an industry-independent platform that connects agent decisions to verifiable evidence and measurable business outcomes. A completed workflow tells us what ran. Independent review tells us whether the result met a defined criterion.
 
+**Milestone 8** adds [cost attribution and financial modeling](docs/financial-intelligence.md). Run `python -m intelligence.finance scenarios` after development setup. See [observed usage and illustrative economics](docs/validation-08.md).
+
 **Milestone 7** adds [offline statistical analytics](docs/analytics.md) for synthetic evaluation histories. See the [measured comparisons and monitoring demonstration](docs/validation-07.md). Run `python -m intelligence.analytics scenario` after development setup.
 
 **Milestone 6** adds independent OPS-1 scorecards for six read-only agents and their LangGraph workflows, including retrieval evidence checks and separate qualitative review. The default mock runs without credentials. Optional Ollama and OpenAI adapters require explicit opt-in. All measured results use synthetic data.
