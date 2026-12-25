@@ -128,7 +128,10 @@ class Engine:
         journal: Journal,
         factory: Factory = Adapter,
         knowledge: Path | None = None,
+        *,
+        partition: str = "development",
     ):
+        self.partition = partition
         self.knowledge = knowledge
         self.folder = folder
         self.journal = journal
@@ -364,7 +367,7 @@ class Engine:
         cfg = s.request.provider.model_copy(
             update={"requests": alloc.requests, "retries": alloc.retries}
         )
-        with closing(Host(self.folder)) as host:
+        with closing(Host(self.folder, partition=self.partition)) as host:
             if host.digest != s.identity.scope_digest or host.describe_task(a.task) != (
                 a.case,
                 a.agent,

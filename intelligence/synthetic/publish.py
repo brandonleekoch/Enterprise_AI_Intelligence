@@ -1,15 +1,20 @@
-"""Trusted offline publisher. Only development inputs leave this process."""
+"""Trusted offline publisher. CLI publishes development only. Benchmarks explicitly select one cohort."""
 
 import argparse
 import json
 from pathlib import Path
 
-from intelligence.tools.host import FILES, Scope
+from intelligence.tools.host import FILES, PARTITIONS, BenchmarkScope, Scope
 
 from .storage import VERSION, digest, export, operational, partition
 
 
 def publish(root: Path, folder: Path) -> None:
+    publish_partition(root, folder, "development")
+
+
+def publish_partition(root: Path, folder: Path, split: str) -> None:
+    cohort = PARTITIONS.index(split)
     manifest = root / "manifest.json"
     info = json.loads(manifest.read_text())
     if info["version"] != VERSION or folder.resolve().is_relative_to(root.resolve()):
@@ -23,24 +28,24 @@ def publish(root: Path, folder: Path) -> None:
     with operational(root / "operational") as db:
         partition(db)
         for name in sorted(FILES):
-            clause = (
-                "where f in (select f from splits where partition_name='development')"
-            )
+            clause = f"where f in (select f from splits where partition_name='{split}')"
             if name == "policies":
                 clause = ""
             elif name in ("customers", "vendors"):
-                clause = "where cohort=0"
+                clause = f"where cohort={cohort}"
             db.execute(
                 f"create or replace temp view permitted as select * from {name} {clause}"
             )
             files[name] = export(db, "permitted", folder / (name + ".parquet"))[
                 "sha256"
             ]
-    scope = Scope(
-        dataset=VERSION,
-        partition="development",
-        manifest_sha256=digest(manifest),
-        files=files,
+    scope = (BenchmarkScope if cohort else Scope).model_validate(
+        {
+            "dataset": VERSION,
+            "partition": split,
+            "manifest_sha256": digest(manifest),
+            "files": files,
+        }
     )
     (folder / "scope.json").write_text(scope.model_dump_json())
 

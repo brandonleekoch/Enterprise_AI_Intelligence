@@ -94,3 +94,7 @@ See the [LangGraph state diagram and scenario specifications](orchestration.md),
 ## Knowledge publication and use
 
 The [knowledge architecture and sequence diagrams](knowledge.md) show the separate publisher, read-only task retrieval, model boundary and offline IR benchmark. Supplying a snapshot enables an additional constrained interpretation and excerpt on the existing provider request. The default agent path remains available without an index. See [ADR 006](adr/006-knowledge.md).
+
+## Independent performance review
+
+The [review architecture](evaluation.md) adds a trusted publisher, separate operational worker, private deterministic evaluation and optional qualitative review. The evaluator reads frozen agent runs or workflow snapshots plus child ledgers. Results live in reviewer-owned SQLite. The [rubric](evaluation-rubrics.md) distinguishes operational completion, evidence resolution and correctness. [ADR 007](adr/007-review.md) describes the boundary. The FastAPI surface is unchanged.

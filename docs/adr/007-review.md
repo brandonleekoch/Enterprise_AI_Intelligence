@@ -1,0 +1,5 @@
+# 007 · Review frozen artifacts outside execution (accepted)
+
+Use a separate reviewer package and SQLite history. Load the existing syn-1 independent labels and verify material fields from the allowed raw projections. Keep the operational host development-only by default. A benchmark controller selects a single explicitly identified cohort. Run models before joining any answers. The existing Docker allowlist excludes reviewer code. This reuses the original graph and agent contracts without introducing a second operational decision path.
+
+The evaluator reads frozen JSON and the effect journal. It never resumes a graph or approves a transaction. Evidence replay and exact arithmetic are deterministic. Model and human opinions are separately attributed attachments. Historical observations, benchmark manifests and rubric definitions survive reassessment. The developer machine is trusted. Isolate private storage with separate principals before accepting hostile workers or claiming blind evaluations.
