@@ -2,6 +2,8 @@
 
 Build an industry-independent platform that connects agent decisions to verifiable evidence and measurable business outcomes. A completed workflow tells us what ran. Independent review tells us whether the result met a defined criterion.
 
+**Milestone 7** adds [offline statistical analytics](docs/analytics.md) for synthetic evaluation histories. See the [measured comparisons and monitoring demonstration](docs/validation-07.md). Run `python -m intelligence.analytics scenario` after development setup.
+
 **Milestone 6** adds independent OPS-1 scorecards for six read-only agents and their LangGraph workflows, including retrieval evidence checks and separate qualitative review. The default mock runs without credentials. Optional Ollama and OpenAI adapters require explicit opt-in. All measured results use synthetic data.
 
 ## Run locally
@@ -98,7 +100,7 @@ Run `bash infra/check.sh` from a clean checkout. It synchronizes the lock, check
 
 ## Repository map
 
-Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the operational runtime and demo, evaluation owns independent assessment and benchmark reports, api serves probes and observability emits events. Synthetic generation and review logic live in `synthetic/`. Task-bound tools live in `tools/`. The LangGraph runtime lives in `orchestration/`. The local knowledge index and citation pipeline live in `retrieval/`. Offline retrieval judgments stay in `evaluation/`. Governance and analytics have reserved directories. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
+Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the operational runtime and demo, evaluation owns independent assessment and benchmark reports, api serves probes and observability emits events. Synthetic generation and review logic live in `synthetic/`. Task-bound tools live in `tools/`. The LangGraph runtime lives in `orchestration/`. The local knowledge index and citation pipeline live in `retrieval/`. Offline retrieval judgments stay in `evaluation/`. Analytics consumes private review history in `analytics/`. Governance has a reserved directory. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
 
 Read [architecture and contracts](docs/architecture.md), [evaluation](docs/evaluation.md), [security and governance](docs/security.md) and decisions on [runtime](docs/adr/001-runtime.md) and [evaluation independence](docs/adr/002-evaluation.md).
 

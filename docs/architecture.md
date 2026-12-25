@@ -98,3 +98,7 @@ The [knowledge architecture and sequence diagrams](knowledge.md) show the separa
 ## Independent performance review
 
 The [review architecture](evaluation.md) adds a trusted publisher, separate operational worker, private deterministic evaluation and optional qualitative review. The evaluator reads frozen agent runs or workflow snapshots plus child ledgers. Results live in reviewer-owned SQLite. The [rubric](evaluation-rubrics.md) distinguishes operational completion, evidence resolution and correctness. [ADR 007](adr/007-review.md) describes the boundary. The FastAPI surface is unchanged.
+
+## Offline performance intelligence
+
+[Analytics](analytics.md) reads independent review artifacts across a one-way trust boundary. The operational graph has no dependency on reports or alert decisions. [ADR 008](adr/008-analytics.md) records the statistical unit and storage choices.
