@@ -1,0 +1,14 @@
+{
+  "version": "lab-1",
+  "basis": "Illustrative USD planning assumptions per benchmark cohort. Network included in compute. No invoices or market rates.",
+  "tariffs": [{
+    "provider": "mock", "model": "ops-sim-v1", "start": "2020-01-01",
+    "input_million": "2", "output_million": "8", "request": "0.001",
+    "compute_second": "0.01", "retrieval": "0.02", "embedding_query": "0.005",
+    "network_gb": "0", "orchestration": "0.06"
+  }],
+  "oversight_minutes": "1", "review_minutes": "5", "correction_minutes": "8",
+  "monthly": {"infrastructure": "500", "database_storage": "100", "licenses": "100",
+    "maintenance": "700", "monitoring": "100", "governance_security": "300", "support": "200"},
+  "initial": {"development": "30000", "integration": "12000", "training": "3000"}
+}

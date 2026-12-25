@@ -102,3 +102,7 @@ The [review architecture](evaluation.md) adds a trusted publisher, separate oper
 ## Offline performance intelligence
 
 [Analytics](analytics.md) reads independent review artifacts across a one-way trust boundary. The operational graph has no dependency on reports or alert decisions. [ADR 008](adr/008-analytics.md) records the statistical unit and storage choices.
+
+## Reviewer financial analysis
+
+[Finance](financial-intelligence.md) consumes verified development observations and synthetic manual histories. The analytical reader optionally returns cost inputs from the same validated artifacts. Worker contracts and dependency sets stay unchanged. Parent totals serve as cross-checks, while leaf rows carry costs. [ADR 009](adr/009-finance.md) describes this boundary.

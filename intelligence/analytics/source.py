@@ -53,7 +53,9 @@ def read_card(db: sqlite3.Connection, key: UUID, info: Report) -> Card:
     return card
 
 
-def load(folder: Path, key: UUID) -> tuple[Report, list[Observation]]:
+def load(
+    folder: Path, key: UUID, *, financial: Report | None = None
+) -> tuple[Report, list[Observation]]:
     with closing(readonly(folder / "assessments.sqlite")) as db:
         info = json.loads(artifact(db, key, "benchmark"))
         if (
@@ -89,9 +91,17 @@ def load(folder: Path, key: UUID) -> tuple[Report, list[Observation]]:
             )
         conn.execute("set enable_external_access=false")
         details = {
-            str(t): (str(f), role, requested.replace(tzinfo=UTC), complexity, minutes)
-            for t, f, role, requested, complexity, minutes in conn.execute(
-                """select task_id,f,workflow,requested_at,complexity,coalesce(fix_minutes,0)
+            str(t): (
+                str(f),
+                role,
+                requested.replace(tzinfo=UTC),
+                complexity,
+                minutes,
+                handling,
+                rate,
+            )
+            for t, f, role, requested, complexity, minutes, handling, rate in conn.execute(
+                """select task_id,f,workflow,requested_at,complexity,coalesce(fix_minutes,0),handling_minutes,rate_cents
         from tasks join history using(f,history_id) left join corrections using(f,history_id)
         where task_id in (select unnest(?::uuid[]))""",
                 [info["selected"]],
@@ -168,6 +178,17 @@ def load(folder: Path, key: UUID) -> tuple[Report, list[Observation]]:
                 )
             ):
                 raise ValueError("wrong workflow attribution")
+        if financial is not None:
+            financial[str(c.evaluation_id)] = {
+                "card": c,
+                "tasks": tasks,
+                "manual": None if parent else details[task][5],
+                "rate_cents": None if parent else details[task][6],
+                "usage": None if parent else run.execution.usage,
+                "escalated": False
+                if parent
+                else bool((run.execution.output or {}).get("escalate")),
+            }
         values = {
             k: c.checks.get(k)
             for k in ("accuracy", "completed", "compliance", "escalation")
