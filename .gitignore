@@ -252,3 +252,5 @@ frontend/build/
 *.sqlite
 *.sqlite-*
 .workflow-history
+frontend/test-results/
+frontend/playwright-report/

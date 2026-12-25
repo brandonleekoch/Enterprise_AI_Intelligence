@@ -1,6 +1,33 @@
-# Enterprise_AI_Intelligence
+# Nexus · Enterprise AI Command Center
 
-Build an industry-independent platform that connects agent decisions to verifiable evidence and measurable business outcomes. A completed workflow tells us what ran. Independent review tells us whether the result met a defined criterion.
+**Enterprise_AI_Intelligence** connects AI operations with independent quality checks, financial modeling and governance. Explore six operational agents and recorded LangGraph workflows through eight interactive views. Every benchmark uses synthetic data and simulated inference.
+
+![Nexus desktop command center](docs/screens/home.png)
+
+## Start the dashboard
+
+Use uv, Python 3.12, Node 24 and npm 11. Run in the repository root.
+
+```bash
+uv sync --locked
+uv run --locked python -m intelligence.api.snapshot
+npm --prefix frontend ci
+uv run --locked uvicorn intelligence.api.main:app --host 127.0.0.1 --port 8031 --no-access-log
+```
+
+In a second terminal run `npm --prefix frontend run dev` and visit [the local command center](http://127.0.0.1:5173). No credentials, private histories or live models are needed.
+
+Select Compliance to investigate a critical failure despite full execution success. Inspect the affected workflow, compare baseline and RAG, recalculate downside scenarios and ask the executive assistant what prevents deployment. Use Export to download scoped Markdown, CSV and JSON.
+
+| Analytics | Scenario simulator | Governance |
+|---|---|---|
+|![Analytics](docs/screens/analytics.png)|![Finance](docs/screens/finance.png)|![Governance](docs/screens/governance.png)|
+
+[All desktop and mobile screenshots](docs/dashboard.md) · [Architecture](docs/frontend-architecture.md) · [Demo security and reproduction](docs/demo-mode.md) · [Validation](docs/validation-11.md)
+
+React, TypeScript, Vite and D3 render the interface. FastAPI serves a checksum-validated historical release and runs the existing Decimal scenario engine and governed executive service. Public queries have read-only synthetic scope. The demonstration provides no production authentication, live telemetry or proof of realized savings. See the validation report for resource constraints.
+
+## Previous milestones
 
 **Milestone 10** adds [executive questions and briefings](docs/executive-agent.md) over approved synthetic reports. See the [query catalog](docs/executive-query-catalog.md), [export contracts](docs/executive-reporting.md) and [development results](docs/validation-10.md).
 
@@ -12,7 +39,7 @@ Build an industry-independent platform that connects agent decisions to verifiab
 
 **Milestone 6** adds independent OPS-1 scorecards for six read-only agents and their LangGraph workflows, including retrieval evidence checks and separate qualitative review. The default mock runs without credentials. Optional Ollama and OpenAI adapters require explicit opt-in. All measured results use synthetic data.
 
-## Run locally
+## Run the standalone Python demo
 
 Install [uv](https://docs.astral.sh/uv/) 0.13.9 and Git. Run from the repository root in Bash. uv selects Python 3.12 and can download it if missing.
 
@@ -106,7 +133,7 @@ Run `bash infra/check.sh` from a clean checkout. It synchronizes the lock, check
 
 ## Repository map
 
-Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the operational runtime and demo, evaluation owns independent assessment and benchmark reports, api serves probes and observability emits events. Synthetic generation and review logic live in `synthetic/`. Task-bound tools live in `tools/`. The LangGraph runtime lives in `orchestration/`. The local knowledge index and citation pipeline live in `retrieval/`. Offline retrieval judgments stay in `evaluation/`. Analytics consumes private review history in `analytics/`. Finance models synthetic economics. Governance controls admission through a separate trusted gateway. The frontend is reserved. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
+Under `intelligence/`, core owns settings and shared records, providers owns model I/O, agents owns the operational runtime and demo, evaluation owns independent assessment and benchmark reports, api serves probes and observability emits events. Synthetic generation and review logic live in `synthetic/`. Task-bound tools live in `tools/`. The LangGraph runtime lives in `orchestration/`. The local knowledge index and citation pipeline live in `retrieval/`. Offline retrieval judgments stay in `evaluation/`. Analytics consumes private review history in `analytics/`. Finance models synthetic economics. Governance controls admission through a separate trusted gateway. The React dashboard lives in `frontend/src/`. Tests live in `tests/`, build and check scripts in `infra/`, CI in `.github/workflows/`.
 
 Read [architecture and contracts](docs/architecture.md), [evaluation](docs/evaluation.md), [security and governance](docs/security.md) and decisions on [runtime](docs/adr/001-runtime.md) and [evaluation independence](docs/adr/002-evaluation.md).
 

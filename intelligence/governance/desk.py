@@ -119,6 +119,9 @@ class Desk:
         self._control = control
         self._actor = actor
 
+    def clock(self) -> datetime:
+        return now()
+
     def read(self, key: UUID, provider: str, model: str) -> tuple[str, Catalog]:
         with self._control._tx(self._actor, "brief", str(key)) as t:
             require(t.policy.executive_enabled, "disabled")

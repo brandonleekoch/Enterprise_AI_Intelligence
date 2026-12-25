@@ -75,3 +75,7 @@ The [current threat model](threat-model.md) adds administration, governance deci
 ## Executive boundary
 
 The local board fixture has aggregate brief access. QA publication uses an independent permission. Model choices cannot change filters, execute code, write policy or introduce numerical values. Current controls take precedence over forecast benefits. The authenticated host must protect publication and audit storage from the caller and restrict access to trusted operators. Local CLI users with direct filesystem access are inside that trust boundary. The chain provides tamper evidence only. Prompt screening is incomplete. Limit provider egress and use only synthetic text. See [executive controls](executive-agent.md).
+
+## Synthetic web projection
+
+The [web demo](demo-mode.md) serves only checksum-pinned synthetic summaries. Its fixed executive replay capability cannot impersonate a reviewer or request a live provider. Reporting remains advisory. Private administration, historical record access and candidate publication stay outside HTTP. Same-origin checks are an additional boundary, never proof of identity.
