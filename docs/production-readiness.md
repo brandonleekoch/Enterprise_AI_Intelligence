@@ -1,6 +1,6 @@
-# Stage 12A readiness
+# Public demonstration readiness
 
-Scope is an anonymous synthetic portfolio demonstration. Production business use, external deployment and release signing remain outside this decision.
+Scope is an anonymous synthetic portfolio demonstration. Production business use and release signing require separate decisions.
 
 |Control|Evidence and limits|
 |---|---|
@@ -15,4 +15,4 @@ Scope is an anonymous synthetic portfolio demonstration. Production business use
 
 ## Decision
 
-Owner review and merge, green hosted CI on the reviewed commit, account and cost confirmation, and external smoke tests remain separate gates. A public demo approval never grants an operational deployment approval. See [rollback](deployment.md) and [limitations](known-limitations.md).
+[Nexus is live on Render](https://nexus-synthetic-demo.onrender.com). The implementation merged, hosted CI passed and the owner confirmed external smoke testing passed. See the [deployment record](validation-12.md#public-deployment). Publication of v1.0.0 still requires owner approval. A public demo approval never grants an operational deployment approval. See [rollback](deployment.md) and [limitations](known-limitations.md).

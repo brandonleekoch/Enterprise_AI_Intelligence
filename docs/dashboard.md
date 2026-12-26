@@ -1,6 +1,6 @@
 # Nexus · Enterprise AI Command Center
 
-Use [demo setup](demo-mode.md) to run locally. The default Stress benchmark exposes the distinction between completion, independent quality and deployment eligibility. The entire demo uses synthetic development records. The light switch changes the local theme. The sidebar collapses and becomes a drawer on smaller screens. Tab to a node and press Enter to open its profile.
+[Launch Nexus on Render](https://nexus-synthetic-demo.onrender.com) or use [demo setup](demo-mode.md) to run locally. The default Stress benchmark exposes the distinction between completion, independent quality and deployment eligibility. The entire demo uses synthetic development records. The light switch changes the local theme. The sidebar collapses and becomes a drawer on smaller screens. Tab to a node and press Enter to open its profile.
 
 |Section|Desktop|Mobile|Try this|
 |---|---|---|---|
