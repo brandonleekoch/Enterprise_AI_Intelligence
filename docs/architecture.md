@@ -114,3 +114,7 @@ The [review architecture](evaluation.md) adds a trusted publisher, separate oper
 ## Executive projection
 
 [ADR 011](adr/011-executive.md) separates reviewer-side publication from board queries. The [executive service](executive-agent.md) reads approved aggregates and a current governance projection. It rechecks authority on release. Independent question checks live with the evaluators. Operational workers have no call path into this service.
+
+## Enterprise AI Command Center
+
+The [dashboard architecture](frontend-architecture.md) joins the historical aggregate release, executive session, finance engine and eight interactive views. [Demo preparation](demo-mode.md) runs without reviewer access.

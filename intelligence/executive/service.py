@@ -1,7 +1,7 @@
 """Per-principal, in-memory executive session. No tools are supplied to a model."""
 
 import json
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from time import monotonic
 from typing import Literal, cast
 from uuid import uuid4
@@ -28,15 +28,21 @@ class Limits(Strict):
 
 class Session:
     def __init__(
-        self, desk: Desk, limits: Limits | None = None, provider: Adapter | None = None
+        self,
+        desk: Desk,
+        limits: Limits | None = None,
+        provider: Adapter | None = None,
+        *,
+        previous: Scope | None = None,
     ):
         self._desk = desk
         self.limits = limits or Limits()
         self._provider = provider
         self.reset()
+        self._scope = previous
 
     def reset(self) -> None:
-        self._scope: Scope | None = None
+        self._scope = None
         self._turns = 0
 
     def ask(self, query: Query) -> Answer:
@@ -56,7 +62,7 @@ class Session:
             else "live"
         )
         revision, catalog = self._desk.read(key, cfg.provider, cfg.identity.model)
-        at = datetime.now(UTC)
+        at = self._desk.clock()
         plan = interpret(query, self._scope, at.date())
         calls = 0
         tokens = 0
@@ -223,7 +229,7 @@ class Session:
                         "usage": usage(),
                     }
                 )
-                verify(answer, catalog, datetime.now(UTC), self.limits.freshness_days)
+                verify(answer, catalog, self._desk.clock(), self.limits.freshness_days)
                 budget()
                 self._scope = plan.scope
                 self._turns += 1
