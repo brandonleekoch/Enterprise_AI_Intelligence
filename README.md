@@ -1,8 +1,12 @@
 # Nexus · Enterprise AI Intelligence
 
+## [Launch the live Command Center ↗](https://nexus-synthetic-demo.onrender.com)
+
+No sign-in required. Explore eight views using synthetic data and simulated inference. If Render has put the service to sleep, the first load may take a moment.
+
 **Which AI agents can an organization trust, and what value do they deliver after review?** Nexus connects operational evidence, independent evaluation, cost modeling and deployment decisions in one Command Center.
 
-[Seven-minute demo](docs/demo-walkthrough.md) · [Desktop and mobile gallery](docs/dashboard.md) · [Architecture](docs/final-architecture.md) · [Validation](docs/validation-12.md) · [Deployment](docs/deployment.md)
+[All 12 milestones complete](docs/release-notes-v1.0.0.md) · [Deployment validation](docs/validation-12.md#public-deployment) · [Seven-minute demo](docs/demo-walkthrough.md) · [Desktop and mobile gallery](docs/dashboard.md) · [Architecture](docs/final-architecture.md) · [Validation](docs/validation-12.md) · [Deployment](docs/deployment.md)
 
 ![Nexus Command Center with six operational agents and a critical compliance alert](docs/screens/home.png)
 
@@ -27,7 +31,7 @@ docker build -f infra/Dockerfile -t nexus-demo:12 .
 docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8000:8000 nexus-demo:12
 ```
 
-Open [the local Command Center](http://127.0.0.1:8000/). No database, reviewer history, external model, API key or sign-in is required. Public hosting awaits owner approval and external verification.
+Open [the local Command Center](http://127.0.0.1:8000/). No database, reviewer history, external model, API key or sign-in is required. The local build uses the same pinned demonstration snapshot as the release candidate.
 
 For development use Python 3.12, uv, Node 24 and npm 11.
 

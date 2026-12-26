@@ -1,4 +1,4 @@
-# Milestone 12 · Stage 12A validation
+# Milestone 12 · Final validation and public deployment
 
 ## Baseline and freeze
 
@@ -21,9 +21,21 @@ The evaluation freeze is 29519d0. The supplemental hybrid retrieval protocol was
 |npm audit and actionlint|Zero known vulnerabilities reported and workflow lint passed|
 |Production Docker and Playwright|Five passed in 34.8 seconds on Chromium. No console errors in desktop or mobile tours. Graceful Uvicorn shutdown observed.|
 |Offline edge test|Expected HTTPS origin served with HSTS, wrong host 400, foreign scheme 403. No internet connection required.|
-|Hosted CI, public TLS and external smoke|Require separate verification. No deployment or release created.|
+|Post-merge CI and external smoke|Passed. See the [public deployment record](#public-deployment) for evidence and scope.|
 
 The initial build required a trusted CA mount. Full runtime copies exhausted VFS space. Consolidating the release stage and clearing generated build caches enabled startup. The initial restricted shell stalled in async tests. The completed suite ran with socket and package registry access. Browser checks covered 1440 × 1024 and 390 × 844, keyboard selection, theme, seven radial widths, workflow gate, charts, finance recalculation, evidence, assistant refusal, JSON and Markdown downloads, HTTP restrictions and readiness. [Gallery](dashboard.md).
+
+## Public deployment
+
+**Stage 12B complete.** [Open Nexus on Render](https://nexus-synthetic-demo.onrender.com). The public demonstration runs without user credentials. Publishing the v1.0.0 release is a separate owner decision.
+
+|Evidence|Result|Scope|
+|---|---|---|
+|[Implementation PR #12](https://github.com/brandonleekoch/Enterprise_AI_Intelligence/pull/12)|Merged into main at `b535723`|Stage 12A application baseline|
+|[Post-merge Validate run #25](https://github.com/brandonleekoch/Enterprise_AI_Intelligence/actions/runs/51883501337)|Both foundation and demonstration passed|GitHub Actions verified the merged code and a container built in CI|
+|External smoke testing|Passed, confirmed by the owner|Public Render deployment. No per-route transcript, device breakdown or production latency measurements were supplied.|
+
+The local browser counts and memory figures above and in the [benchmark report](benchmark-results.md) describe controlled runs. External smoke testing does not establish continuous availability, enterprise certification or live inference quality. Use the [external checks](deployment.md#external-checks) after each rollout.
 
 ## Reproduction
 

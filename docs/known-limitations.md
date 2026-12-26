@@ -5,7 +5,7 @@
 - The reviewer runs separately from the worker but shares the local principal. Architectural separation and data flow are verified for trusted code. Hostile-code isolation, tenant security and permanent audit storage require separate infrastructure.
 - The public replay retains the original failure. The v1.1 candidate has no deployment authorization. Human reviews in benchmark execution are simulated. Actual integrations require owner-approved adapters, permissions and reconciliation.
 - The 28-day chart is illustrative. The recorded histories do not support longitudinal claims. All financial outputs depend on assumptions. Successful completion does not guarantee productivity.
-- Local Chromium mobile emulation does not cover physical devices, Safari, Firefox, assistive technologies or formal accessibility conformance. One instance has no high availability. Free hosting can sleep. TLS, host logging, external routing and provider quotas require Stage 12B verification.
+- Local Chromium mobile emulation does not cover physical devices, Safari, Firefox, assistive technologies or formal accessibility conformance. One instance has no high availability. Free hosting can sleep. The [external smoke test](validation-12.md#public-deployment) was a point-in-time check. Monitor TLS, availability, host logging and provider quotas after deployment.
 - Checksums detect drift against a trusted release. They are not signatures. Base image tags and GitHub action tags can change. Consider digest pinning and image provenance before wider distribution.
 
 ## License review

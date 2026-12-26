@@ -1,5 +1,9 @@
 # Synthetic demonstration mode
 
+[Open the hosted demo](https://nexus-synthetic-demo.onrender.com) without installing anything.
+
+## Local development
+
 Use Python 3.12 through uv, Node 24 and npm 11. From a fresh clone, run in Bash.
 
 ```bash

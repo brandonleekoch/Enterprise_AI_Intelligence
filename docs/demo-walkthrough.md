@@ -1,6 +1,6 @@
 # A seven-minute executive briefing
 
-Open the [local release](deployment.md) at 1440px or use the mobile menu. Leave **Stress benchmark** selected. Explain that this is a frozen synthetic case, with simulated inference and hypothetical economics.
+Open the [live Command Center](https://nexus-synthetic-demo.onrender.com) or the [local release](deployment.md) at 1440px or use the mobile menu. Leave **Stress benchmark** selected. Explain that this is a frozen synthetic case, with simulated inference and hypothetical economics.
 
 |Time|Action|Point to make|
 |---|---|---|
