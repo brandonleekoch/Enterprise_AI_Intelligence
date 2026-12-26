@@ -16,12 +16,12 @@ with (root / "reserved-search.jsonl").open("x") as report:
         for need in SETS[partition]:
             at = date(need.year, 6, 1)
             query = Search.model_validate(
-                dict(
-                    query=need.question,
-                    filters=Filters(role=need.role, at=at, cutoff=at),
-                    mode="hybrid",
-                    k=3,
-                )
+                {
+                    "query": need.question,
+                    "filters": Filters(role=need.role, at=at, cutoff=at),
+                    "mode": "hybrid",
+                    "k": 3,
+                }
             )
             hits = search(index, query, expected=digest)
             ids = [
@@ -39,13 +39,13 @@ with (root / "reserved-search.jsonl").open("x") as report:
             )
             print(
                 json.dumps(
-                    dict(
-                        partition=partition,
-                        returned=len(ids),
-                        invalid=invalid,
-                        ms=hits.trace.elapsed_ms,
-                        result=result,
-                    )
+                    {
+                        "partition": partition,
+                        "returned": len(ids),
+                        "invalid": invalid,
+                        "ms": hits.trace.elapsed_ms,
+                        "result": result,
+                    }
                 ),
                 file=report,
                 flush=True,

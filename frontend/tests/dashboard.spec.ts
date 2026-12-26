@@ -21,7 +21,7 @@ for (const mobile of [false, true])
     await page.getByLabel("Expand network").click();
     await page.getByLabel("Restore network").click();
     await page.locator(".node").filter({ hasText: "Compliance" }).click();
-    await expect(page.getByText(/missed unauthorized approval/)).toBeVisible();
+    await expect(page.getByText(/masked an unauthorized approval/)).toBeVisible();
     for (const path of pages) {
       if (mobile) await page.getByLabel("Toggle navigation").click();
       await page.locator('nav a[href="#' + path + '"]').click();
@@ -164,6 +164,7 @@ test("radial nodes fit at phone, tablet and laptop widths", async ({
 });
 
 test("release boundary", async ({ request }) => {
+  test.skip(!process.env.DEMO_URL, "Requires the unified server");
   for (const path of ["/docs", "/redoc", "/openapi.json", "/artifacts/reviewer", "/intelligence/api/demo.json", "/admin"]) {
     expect((await request.get(path)).status()).toBe(404);
   }

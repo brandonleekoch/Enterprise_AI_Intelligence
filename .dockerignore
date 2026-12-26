@@ -12,3 +12,4 @@ frontend/*
 !frontend/vite.config.ts
 !frontend/index.html
 !frontend/src/
+!frontend/public/

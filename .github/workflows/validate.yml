@@ -42,5 +42,6 @@ jobs:
         working-directory: frontend
       - run: docker build -f infra/Dockerfile --target api -t nexus-demo:12 .
       - run: bash infra/smoke12.sh
+      - run: bash infra/edge12.sh
       - run: npm audit
         working-directory: frontend
