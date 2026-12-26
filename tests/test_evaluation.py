@@ -372,3 +372,25 @@ def test_conflict_disposition(
     assert (
         "review bypass" in audit(skipped, tmp_path, host, truth, Rubric())[0].critical
     )
+
+
+def test_stress_approval_regression(tmp_path: Path) -> None:
+    root = tmp_path / "private"
+    generate(root, Config(prevalence=0.85, correlation=0.7, severe=0.5))
+    publish(root, tmp_path / "scope")
+    key = UUID("f88f4ed3-ae4e-3e5b-f299-2e628594bdf3")
+    with closing(Host(tmp_path / "scope")) as h:
+        task = next(t for t in h.tasks("compliance", 500) if t.task_id == key)
+        run = execute(h, task, Adapter(Settings()))
+        out: Any = run.execution.output
+        assert out["outcome"] == "confirmed" and out["escalate"]
+        assert {"documentation", "unauthorized"} <= {
+            f["classification"] for f in out["findings"]
+        }
+        label = labels(root, "development", [key])[key]
+        assert evaluate(run, h, label, Rubric()).overall == 100
+        original = changed(
+            run, outcome="insufficient", uncertainty="Missing documentation"
+        )
+        failure = evaluate(original, h, label, Rubric())
+        assert failure.critical and failure.overall == 45
