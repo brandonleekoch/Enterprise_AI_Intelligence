@@ -337,7 +337,9 @@ async def boundary(request: Request, call_next: RequestResponseEndpoint) -> Resp
             and len(await request.body()) > 4096
         ):
             response = error(413)
-        elif set(request.query_params) - {"cohort"}:
+        elif len(request.query_params.multi_items()) > 1 or set(
+            request.query_params
+        ) - {"cohort"}:
             response = error(422)
         else:
             window.append(monotonic())

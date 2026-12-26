@@ -547,7 +547,7 @@ export function Health({ data, scope }: Props) {
     <>
       <Tiles
         rows={[
-          ["API now", ready],
+          ["Demo API now", ready],
           ["Historical health", t.health],
           ["Executions", t.sample],
           ["Mock tokens", t.totals.tokens.sum],
@@ -555,7 +555,7 @@ export function Health({ data, scope }: Props) {
         ]}
       />
       <div className="double">
-        <Panel title="Service indicators" icon={Activity}>
+        <Panel title="Recorded service indicators" icon={Activity}>
           <Bars
             rows={Object.entries(t.metrics).map(([k, v]) => [
               k.replaceAll("_", " "),

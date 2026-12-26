@@ -24,6 +24,7 @@ from intelligence.providers.operational import Adapter, Settings
 from intelligence.retrieval.models import DEPT
 from intelligence.synthetic.config import Config
 from intelligence.synthetic.storage import generate
+from tests.historical import historical_stress
 
 BOOK = Book.model_validate_json(Path("docs/synthetic-prices.json").read_bytes())
 
@@ -49,15 +50,19 @@ def ready(tmp_path_factory: pytest.TempPathFactory) -> Path:
             if stress
             else Config(),
         )
-        b = benchmark(
-            data,
-            store,
-            "development",
-            Rubric(),
-            Settings(),
-            rounds=5 if stress else 3,
-            coordinated=stress,
-            simulate_review=stress,
+        b = (
+            historical_stress(data, store)
+            if stress
+            else benchmark(
+                data,
+                store,
+                "development",
+                Rubric(),
+                Settings(),
+                rounds=3,
+                coordinated=False,
+                simulate_review=False,
+            )
         )
         key = UUID(b["id"])
         assess(g, "qa", store, [key], BOOK)

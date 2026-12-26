@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: nexus-synthetic-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./infra/Dockerfile
+    dockerContext: .
+    healthCheckPath: /ready
+    autoDeployTrigger: off
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: EAI_LOG_LEVEL
+        value: WARNING

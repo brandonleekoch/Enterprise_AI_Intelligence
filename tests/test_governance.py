@@ -11,8 +11,6 @@ from uuid import UUID, uuid4
 import pytest
 
 from intelligence.agents.schema import Run
-from intelligence.evaluation.benchmark import benchmark
-from intelligence.evaluation.score import Rubric
 from intelligence.finance.forecast import forecast
 from intelligence.finance.model import Book, Scenario
 from intelligence.governance.__main__ import main
@@ -30,6 +28,7 @@ from intelligence.synthetic.knowledge import generate_corpus
 from intelligence.synthetic.publish import publish
 from intelligence.synthetic.storage import generate
 from intelligence.tools.host import Host, Query, Records, Registry
+from tests.historical import historical_stress
 
 BOOK = Book.model_validate_json(Path("docs/synthetic-prices.json").read_bytes())
 
@@ -216,16 +215,7 @@ def test_incidents(gateway: Gateway) -> None:
 def test_stress_gate(gateway: Gateway, lab: Path, tmp_path: Path) -> None:
     g = gateway
     store = tmp_path / "history"
-    b = benchmark(
-        lab / "data",
-        store,
-        "development",
-        Rubric(),
-        Settings(),
-        rounds=5,
-        coordinated=True,
-        simulate_review=True,
-    )
+    b = historical_stress(lab / "data", store)
     ids = [UUID(b["id"])]
     # Explicit favorable counterfactual isolates the gate from overhead economics.
     raw = BOOK.model_dump()

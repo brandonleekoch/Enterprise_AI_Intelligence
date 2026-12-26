@@ -139,3 +139,30 @@ def test_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     with monkeypatch.context() as m:
         m.setattr(dashboard, "window", deque([monotonic()] * 180))
         assert request("overview").status_code == 429
+
+
+@pytest.mark.parametrize("raw", [None, b"{}"])
+def test_readiness_rechecks_disk(
+    monkeypatch: pytest.MonkeyPatch, raw: bytes | None
+) -> None:
+    dashboard.data()
+
+    def damaged(path: Path) -> bytes:
+        if raw is None:
+            raise FileNotFoundError("private path")
+        return raw
+
+    monkeypatch.setattr(Path, "read_bytes", damaged)
+
+    async def check() -> None:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            response = await client.get("/ready")
+            assert response.status_code == 503 and "private path" not in response.text
+            assert (await client.get("/health")).status_code == 200
+            assert (await client.get("http://foreign/ready")).status_code == 400
+            for route in ("/docs", "/openapi.json", "/redoc", "/artifacts/reviewer"):
+                assert (await client.get(route)).status_code == 404
+
+    asyncio.run(check())
