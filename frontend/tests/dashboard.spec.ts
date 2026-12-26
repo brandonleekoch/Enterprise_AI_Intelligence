@@ -13,10 +13,15 @@ for (const mobile of [false, true])
   test(mobile ? "mobile" : "desktop", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
     if (mobile) await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.locator(".node")).toHaveCount(6);
+    await page.getByLabel("Expand network").click();
+    await page.getByLabel("Restore network").click();
+    await page.locator(".node").filter({ hasText: "Compliance" }).click();
+    await expect(page.getByText(/masked an unauthorized approval/)).toBeVisible();
     for (const path of pages) {
       if (mobile) await page.getByLabel("Toggle navigation").click();
       await page.locator('nav a[href="#' + path + '"]').click();
@@ -33,13 +38,27 @@ for (const mobile of [false, true])
           "deployment on hold",
         );
       if (path === "workflows") {
+        await expect(page.getByText("Critical evaluation failure")).toBeVisible();
         await page.locator(".edge button").first().click();
         await expect(page.locator(".chosen")).toBeVisible();
       }
       if (path === "assistant") {
         await page.locator(".suggest button").first().click();
         await expect(page.locator(".answer")).toContainText("critical");
+        const evidence = page.getByText(/Evidence and measures/);
+        await evidence.click();
+        await expect(page.locator(".answer details[open] p").first()).toBeVisible();
+        await evidence.click();
+        await page.getByText("Export", { exact: true }).click();
+        const download = page.waitForEvent("download");
+        await page.getByText("Markdown", { exact: true }).click();
+        const file = await download;
+        expect(file.suggestedFilename()).toBe("briefing.md");
+        const fs = await import("node:fs/promises");
+        expect(await fs.readFile(await file.path(), "utf8")).toContain("Executive summary");
       }
+      if (path === "health")
+        await expect(page.getByText("Ready", { exact: true })).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       expect(
         await page.evaluate(
@@ -77,12 +96,17 @@ test("keyboard, filters, context, financial inputs and exports", async ({
   await page.locator('nav a[href="#workflows"]').click();
   await expect(page.getByText(/No workflows/)).toBeVisible();
   await page.locator('nav a[href="#finance"]').click();
+  await expect(page.getByText("Month 13", { exact: true }).first()).toBeVisible();
+  const forecast = page.locator(".tiles").filter({ hasText: "NPV" });
+  const original = await forecast.innerText();
   await page.getByLabel("Monthly tasks").fill("0");
   await page.getByText("Recalculate").click();
   await expect(page.locator(".tiles")).toContainText([
     "Operating cost",
     "Not reached",
   ]);
+  await expect(forecast).toContainText("-100%");
+  expect(await forecast.innerText()).not.toEqual(original);
   await page.getByText("Export", { exact: true }).click();
   const dl = page.waitForEvent("download");
   await page.getByText("JSON", { exact: true }).click();
@@ -137,4 +161,18 @@ test("radial nodes fit at phone, tablet and laptop widths", async ({
         ).toBeTruthy();
     }
   }
+});
+
+test("release boundary", async ({ request }) => {
+  test.skip(!process.env.DEMO_URL, "Requires the unified server");
+  for (const path of ["/docs", "/redoc", "/openapi.json", "/artifacts/reviewer", "/intelligence/api/demo.json", "/admin"]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
+  const response = await request.get("/api/v1/overview");
+  expect(response.headers()["cache-control"]).toBe("no-store");
+  expect(response.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(await response.text()).not.toMatch(/ground_truth|task_id|label_path|artifacts\//);
+  expect((await request.post("/api/v1/governance", {data: {}})).status()).toBe(405);
+  expect((await request.post("/api/v1/questions", {headers: {Origin: "https://foreign.invalid"}, data: {}})).status()).toBe(403);
+  expect((await request.post("/api/v1/scenarios", {data: {text: "x".repeat(4097)}})).status()).toBe(413);
 });

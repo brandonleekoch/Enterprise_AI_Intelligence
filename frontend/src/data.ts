@@ -218,11 +218,12 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
     "/api/v1/" + path,
     body
       ? {
+          signal: AbortSignal.timeout(12000),
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         }
-      : {},
+      : { signal: AbortSignal.timeout(12000) },
   );
   if (!response.ok) throw Error("Unavailable");
   return response.json();

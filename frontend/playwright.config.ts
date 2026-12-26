@@ -4,13 +4,13 @@ export default defineConfig({
   workers: 1,
   timeout: 60000,
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: process.env.DEMO_URL || "http://127.0.0.1:5173",
     launchOptions: {
-      executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
+      executablePath: process.env.CHROMIUM,
     },
     viewport: { width: 1440, height: 1024 },
   },
-  webServer: [
+  webServer: process.env.DEMO_URL ? undefined : [
     {
       command:
         "cd .. && .venv/bin/uvicorn intelligence.api.main:app --port 8031 --no-access-log",

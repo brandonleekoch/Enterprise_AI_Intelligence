@@ -318,12 +318,22 @@ async def boundary(request: Request, call_next: RequestResponseEndpoint) -> Resp
         return await call_next(request)
     request.state.correlation = str(uuid4())
     origin = request.headers.get("origin")
+    cohort_route = request.url.path.split("/")[3:4] in (
+        ["agents"],
+        ["workflows"],
+        ["performance"],
+        ["finance"],
+    )
     try:
         while window and window[0] < monotonic() - 60:
             window.popleft()
         if len(window) >= 180:
             response: Response = error(429)
-        elif origin and origin != str(request.base_url).rstrip("/"):
+        elif (
+            len(request.headers.getlist("origin")) > 1
+            or (origin is not None and origin != str(request.base_url).rstrip("/"))
+            or request.headers.get("sec-fetch-site") == "cross-site"
+        ):
             response = error(403)
         elif (
             request.method == "POST"
@@ -337,7 +347,11 @@ async def boundary(request: Request, call_next: RequestResponseEndpoint) -> Resp
             and len(await request.body()) > 4096
         ):
             response = error(413)
-        elif set(request.query_params) - {"cohort"}:
+        elif (
+            (request.query_params and not cohort_route)
+            or len(request.query_params.multi_items()) > 1
+            or set(request.query_params) - {"cohort"}
+        ):
             response = error(422)
         else:
             window.append(monotonic())

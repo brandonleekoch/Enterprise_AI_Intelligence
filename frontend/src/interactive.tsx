@@ -56,7 +56,7 @@ function ResponseView({ answer: a }: { answer: Answer }) {
       !c.subject.endsWith("workflows"),
   );
   return (
-    <div className="answer">
+    <div role="region" aria-label="Executive response" className="answer">
       <Tag neutral>
         {a.status} · {a.plan.intent}
       </Tag>
@@ -345,7 +345,7 @@ export function Finance({
       {err ? (
         <button onClick={() => save({})}>Scenario unavailable · Reset</button>
       ) : !result || !model ? (
-        <p>Calculating scenarios…</p>
+        <p role="status">Calculating scenarios…</p>
       ) : (
         <>
           <div className="model">

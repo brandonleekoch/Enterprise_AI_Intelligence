@@ -240,7 +240,7 @@ function App() {
     detail = i === 1 && roles.includes(role);
   if (!data)
     return (
-      <div className="loading">
+      <div className="loading" role="status">
         {error ? (
           <button onClick={() => location.reload()}>
             Snapshot unavailable · Retry
@@ -348,7 +348,7 @@ function App() {
             NEXUS<small>Enterprise AI</small>
           </div>
         </a>
-        <nav>
+        <nav aria-label="Command Center">
           {pages.map((name, n) => {
             const I = icons[n];
             return (
@@ -407,13 +407,13 @@ function App() {
           <div className="spacer" />
           <small className="stamp">
             <Clock3 />
-            Snapshot · {data.telemetry.as_of.slice(0, 10)}
+            Historical · {data.telemetry.as_of.slice(0, 10)}
           </small>
           <span className="demo">
             <FlaskConical /> Synthetic demo
           </span>
           <button
-            aria-label="Switch theme"
+            aria-label="Switch theme" aria-pressed={light}
             onClick={() => {
               localStorage.theme = light ? "dark" : "light";
               theme(!light);
@@ -500,7 +500,7 @@ function App() {
                       </button>
                     ))}
                   </div>
-                  {notice}
+                  <span role="status">{notice}</span>
                 </div>
               )}
             </div>

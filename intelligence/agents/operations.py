@@ -416,6 +416,11 @@ class Review:
                     "seek reviewer confirmation",
                     item.ref,
                 )
+        # A receipt cannot establish signing authority. Keep both findings.
+        if not self.conflict and any(
+            f.classification == "unauthorized" for f in self.issues
+        ):
+            self.unknown = None
         self.metrics = {"manager_required": required, "approval_cents": threshold}
         return self.finish(
             f"OPS-1 review identified {required} postings requiring manager approval.",

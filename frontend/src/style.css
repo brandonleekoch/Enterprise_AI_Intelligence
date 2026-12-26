@@ -1316,3 +1316,16 @@ footer {
 .light .insight + .insight > svg:first-child {
   color: #8e6107;
 }
+
+:where(a, button, summary, select, input):focus-visible {
+  outline: 3px solid var(--cyan, #00cddd);
+  outline-offset: 3px;
+}
+.answer, .bars { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .node { transition: box-shadow 160ms ease, border-color 160ms ease; }
+}
+@media (max-width: 600px) {
+  .model input, .model button, .suggest button { min-height: 44px; }
+  .model input { font-size: 16px; }
+}

@@ -98,6 +98,8 @@ def test_questions() -> None:
     assert request("questions", {"query": {}, "turn": 4}).status_code == 422
     assert request("governance", {}).status_code == 405
     assert request("governance?actor=qa").status_code == 422
+    assert request("overview?cohort=invalid").status_code == 422
+    assert request("agents?cohort=stress&cohort=rag").status_code == 422
     assert request("questions", {}, "https://other.invalid").status_code == 403
     assert request("questions", {"query": "x" * 4097}).status_code == 413
 
@@ -139,3 +141,45 @@ def test_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     with monkeypatch.context() as m:
         m.setattr(dashboard, "window", deque([monotonic()] * 180))
         assert request("overview").status_code == 429
+
+
+@pytest.mark.parametrize("raw", [None, b"{}"])
+def test_readiness_rechecks_disk(
+    monkeypatch: pytest.MonkeyPatch, raw: bytes | None
+) -> None:
+    dashboard.data()
+
+    def damaged(path: Path) -> bytes:
+        if raw is None:
+            raise FileNotFoundError("private path")
+        return raw
+
+    monkeypatch.setattr(Path, "read_bytes", damaged)
+
+    async def check() -> None:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            response = await client.get("/ready")
+            assert response.status_code == 503 and "private path" not in response.text
+            assert (await client.get("/health")).status_code == 200
+            assert (await client.get("http://foreign/ready")).status_code == 400
+            for route in ("/docs", "/openapi.json", "/redoc", "/artifacts/reviewer"):
+                assert (await client.get(route)).status_code == 404
+
+    asyncio.run(check())
+
+
+def test_executive_release(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    from intelligence.evaluation.executive import evaluate
+
+    # Use the public evidence adapter with the unmodified reviewer question set.
+    with patch(
+        "intelligence.evaluation.executive.Desk",
+        return_value=dashboard.Replay("review"),
+    ):
+        result = evaluate(tmp_path)
+    assert result["questions"] == 22
+    assert result["misses"] == []

@@ -107,7 +107,9 @@ def execute(
     started = datetime.now(UTC)
     clock = perf_counter()
     ins, digest = load(task.workflow)
-    agent = Identity(name=task.workflow, version="1.0")
+    agent = Identity(
+        name=task.workflow, version="1.1" if task.workflow == "compliance" else "1.0"
+    )
     if boundary:
         boundary(task, run_id, "dispatch", None)
     registry = host.bind(task)

@@ -220,6 +220,7 @@ export function Orbit({ get, groups }: Props) {
         <>
           <small className="portfolio">Portfolio view</small>
           <button
+            aria-expanded={zoom}
             aria-label={zoom ? "Restore network" : "Expand network"}
             onClick={() => expand(!zoom)}
           >

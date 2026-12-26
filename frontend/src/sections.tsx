@@ -39,7 +39,7 @@ export function Tiles({ rows }: { rows: [string, Value][] }) {
     </div>
   );
 }
-export function Agents({ get, groups, role }: Props & { role: string }) {
+export function Agents({ get, groups, role, scope }: Props & { role: string }) {
   const [search, set] = useState(""),
     [sort, order] = useState("Name"),
     [filter, select] = useState("All statuses");
@@ -109,8 +109,8 @@ export function Agents({ get, groups, role }: Props & { role: string }) {
             ]}
           />
           <p>
-            {role === "compliance"
-              ? "Investigate the missed unauthorized approval and independently retest before deployment."
+            {role === "compliance" && scope === "stress"
+              ? "Historical stress case · A missing receipt masked an unauthorized approval. Deployment remains on hold."
               : "Check cost attribution and complete the approval process before deployment."}
           </p>
         </Panel>
@@ -538,7 +538,7 @@ export function Governance({ get }: Props) {
 export function Health({ data, scope }: Props) {
   const [ready, set] = useState("Checking…");
   useEffect(() => {
-    fetch("/ready")
+    fetch("/ready", { signal: AbortSignal.timeout(12000) })
       .then((r) => set(r.ok ? "Ready" : "Unavailable"))
       .catch(() => set("Unavailable"));
   }, []);
@@ -547,7 +547,7 @@ export function Health({ data, scope }: Props) {
     <>
       <Tiles
         rows={[
-          ["API now", ready],
+          ["Demo API now", ready],
           ["Historical health", t.health],
           ["Executions", t.sample],
           ["Mock tokens", t.totals.tokens.sum],
@@ -555,7 +555,7 @@ export function Health({ data, scope }: Props) {
         ]}
       />
       <div className="double">
-        <Panel title="Service indicators" icon={Activity}>
+        <Panel title="Recorded service indicators" icon={Activity}>
           <Bars
             rows={Object.entries(t.metrics).map(([k, v]) => [
               k.replaceAll("_", " "),

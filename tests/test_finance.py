@@ -10,8 +10,6 @@ from uuid import UUID
 import pytest
 
 from intelligence.analytics.source import load
-from intelligence.evaluation.benchmark import benchmark
-from intelligence.evaluation.score import Rubric
 from intelligence.finance.__main__ import main, save
 from intelligence.finance.forecast import economics, forecast, irr, npv, scenarios
 from intelligence.finance.ledger import (
@@ -23,9 +21,9 @@ from intelligence.finance.ledger import (
     total,
 )
 from intelligence.finance.model import Book, Scenario
-from intelligence.providers.operational import Settings
 from intelligence.synthetic.config import Config
 from intelligence.synthetic.storage import generate
+from tests.historical import historical_stress
 
 BOOK = Book.model_validate_json(Path("docs/synthetic-prices.json").read_bytes())
 
@@ -90,16 +88,7 @@ def test_ledger_and_gates(tmp_path: Path) -> None:
     lab = tmp_path / "lab"
     store = tmp_path / "history"
     generate(lab, Config(prevalence=0.85, correlation=0.7, severe=0.5))
-    run = benchmark(
-        lab,
-        store,
-        "development",
-        Rubric(),
-        Settings(),
-        rounds=5,
-        coordinated=True,
-        simulate_review=True,
-    )
+    run = historical_stress(lab, store)
     key = UUID(run["id"])
     before = (store / "assessments.sqlite").read_bytes()
     result = analyze(store, key, BOOK)
