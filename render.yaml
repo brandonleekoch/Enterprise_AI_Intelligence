@@ -1,6 +1,8 @@
 services:
   - type: web
     name: nexus-synthetic-demo
+    repo: https://github.com/brandonleekoch/Nexus_Business_Operations
+    branch: main
     runtime: docker
     plan: free
     dockerfilePath: ./infra/Dockerfile
